@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>墨光學院</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="墨光學院"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="圖/圖示.png"><link rel="icon" href="圖/圖示.png">
+<link rel="stylesheet" href="樣式.css?v=20270101232555">
+<script type="importmap">{"imports":{"three":"./three/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="景"></canvas><div id="暗角"></div>
+<div id="頂" hidden><div id="我"><div id="心"></div><div class="魔條"><i></i><b>魔力</b></div></div><div id="敵條" hidden><b></b><span class="弱"></span><div><i></i></div></div><button id="停鈕" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div>
+<div id="標的" hidden><span></span><button id="帶路">帶我去</button></div>
+<div id="搖" hidden><i></i></div><button id="看" hidden>看一看</button>
+<div id="話" hidden><div class="名"></div><div class="句"></div><div class="續">點一下繼續</div><button class="略">跳過對話</button></div>
+<div id="卡" hidden></div>
+<div id="寫" hidden><div class="題"></div><div class="紙"><canvas></canvas></div><div class="說"></div><div class="鈕列"><button id="聽">聽題目</button><button id="提示">想不起來</button><button id="重寫">重寫</button></div></div>
+<div id="選" hidden></div><div id="字幕"></div><div id="傷"></div><div id="紙頁" hidden></div>
+<div id="載"><div class="筆名">墨光學院</div><div class="條"><i></i></div><p>正在點亮走廊…</p></div>
+<script type="module" src="遊戲.js?v=20270101232555"></script>
+</body>
+</html>

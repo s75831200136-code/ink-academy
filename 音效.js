@@ -1,0 +1,38 @@
+/* 全部用 WebAudio 當場合成，沒有音檔 */
+let C = null, 主, 效, 效入, 混, 樂, 開 = { 樂: true, 聲: true, 念: true };
+export const 設音 = o => { 開 = { ...開, ...o }; if (樂) 樂.gain.setTargetAtTime(開.樂 ? .16 : 0, C.currentTime, .3); if (效) 效.gain.setTargetAtTime(開.聲 ? 1 : 0, C.currentTime, .01); };
+export function 解鎖() {
+  if (C) { if (C.state !== 'running') C.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; C = new A(); setTimeout(載字音, 0); 主 = C.createDynamicsCompressor(); 主.connect(C.destination); 效 = C.createGain(); 效.gain.value = 開.聲 ? 1 : 0; 效.connect(主); 效入 = C.createGain(); 效入.connect(效);   /* 所有音效（含殘響）都走 效，關掉音效就立刻沒聲音 */
+  混 = C.createConvolver(); const n = C.sampleRate * 2.6 | 0, b = C.createBuffer(2, n, C.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.8); } 混.buffer = b; const 效混 = C.createConvolver(), 效g = C.createGain(); 效混.buffer = b; 效g.gain.value = .5; 效入.connect(效混).connect(效g).connect(效); const g = C.createGain(); g.gain.value = .5; 混.connect(g).connect(主); 樂 = C.createGain(); 樂.gain.value = 開.樂 ? .16 : 0; 樂.connect(主); 樂.connect(混); 排樂(); C.resume();
+}
+function 音(f, { t = 0, 長 = .4, 量 = .2, 形 = 'sine', 到 = null, 起 = .005, 出 = null } = {}) { if (!C) return; const o = C.createOscillator(), g = C.createGain(), s = C.currentTime + t; o.type = 形; o.frequency.setValueAtTime(f, s); if (到) o.frequency.exponentialRampToValueAtTime(到, s + 長); g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(量, s + 起); g.gain.exponentialRampToValueAtTime(.0001, s + 長); o.connect(g); if (出) g.connect(出); else g.connect(效入); o.start(s); o.stop(s + 長 + .05); }
+function 噪(f, { t = 0, 長 = .5, 量 = .3, 到 = null, Q = 1, 類 = 'bandpass', 起 = .01 } = {}) { if (!C) return; const n = C.sampleRate * 長 | 0, b = C.createBuffer(1, n, C.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = C.createBufferSource(), q = C.createBiquadFilter(), g = C.createGain(), T = C.currentTime + t; s.buffer = b; q.type = 類; q.Q.value = Q; q.frequency.setValueAtTime(f, T); if (到) q.frequency.exponentialRampToValueAtTime(到, T + 長); g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(量, T + 起); g.gain.exponentialRampToValueAtTime(.0001, T + 長); s.connect(q).connect(g); g.connect(效入); s.start(T); }
+const 階 = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+const 屬音 = {
+  火: k => { 噪(300, { 長: 1.1, 量: .5 * k, 到: 1800 }); 噪(90, { 長: .8, 量: .6 * k, 類: 'lowpass' }); }, 水: k => { 噪(500, { 長: 1.2, 量: .5 * k, 到: 2400, Q: .6 }); 音(300, { 長: .5, 到: 90, 量: .2 }); }, 冰: k => { for (let i = 0; i < 7; i++) 音(1400 + Math.random() * 2200, { t: i * .05, 長: .5, 量: .09 * k }); 噪(5000, { 長: .5, 量: .15 }); }, 風: k => 噪(400, { 長: 1.3, 量: .5 * k, 到: 1600, Q: 3 }),
+  雷: k => { 噪(3000, { 長: .15, 量: .7 * k }); 噪(140, { t: .05, 長: 1.5, 量: .9 * k, 類: 'lowpass' }); }, 土: k => { 噪(120, { 長: .9, 量: .9 * k, 類: 'lowpass' }); 音(80, { 長: .6, 量: .5, 到: 40 }); }, 木: k => { 音(190, { 長: .25, 量: .4 * k, 形: 'triangle', 到: 120 }); 噪(900, { 長: .6, 量: .25 }); }, 金: k => [1, 2.76, 5.4].forEach((m, i) => 音(420 * m, { 長: 1.4 - i * .3, 量: .2 * k / (i + 1) })),
+  獸: k => { 音(240, { 長: .7, 量: .3 * k, 形: 'sawtooth', 到: 120 }); 噪(700, { 長: .5, 量: .3 }); }, 聲: k => [392, 494, 587, 784].forEach((f, i) => 音(f, { t: i * .06, 長: 1, 量: .18 * k, 形: 'triangle' })), 影: k => { 音(160, { 長: 1.2, 量: .4 * k, 到: 60, 形: 'triangle' }); 噪(300, { 長: 1, 量: .25, 到: 90 }); }, 力: k => { 音(140, { 長: .4, 量: .7 * k, 到: 45 }); 噪(200, { 長: .4, 量: .6 * k, 類: 'lowpass' }); },
+  時: k => [880, 660, 880, 660].forEach((f, i) => 音(f, { t: i * .12, 長: .2, 量: .2 * k, 形: 'square' }))
+};
+屬音.光 = 屬音.心 = k => [659, 784, 988, 1319, 1568].forEach((f, i) => 音(f, { t: i * .05, 長: 1.2, 量: .14 * k }));
+export function 響(名, k = 0) {
+  if (!C || !開.聲) return; const J = { 
+    筆: () => 音(階[k % 階.length], { 長: .5, 量: .16 }), 沙: () => 噪(3200, { 長: .08, 量: .03 }), 錯筆: () => 音(260, { 長: .22, 量: .2, 到: 180, 形: 'triangle' }), 對: () => [784, 988, 1319].forEach((f, i) => 音(f, { t: i * .07, 長: .6, 量: .16 })), 錯: () => [330, 277].forEach((f, i) => 音(f, { t: i * .16, 長: .4, 量: .18, 形: 'triangle' })), 完美: () => [784, 988, 1175, 1568, 1976].forEach((f, i) => 音(f, { t: i * .06, 長: 1.1, 量: .15 })),
+    施: () => 音(300, { 長: .45, 到: 1400, 量: .14 }), 中: () => { 噪(160, { 長: .4, 量: .7, 類: 'lowpass' }); }, 擋: () => [660, 1320, 1980].forEach(f => 音(f, { 長: .9, 量: .12 })), 受: () => { 音(150, { 長: .4, 量: .5, 到: 60 }); 噪(300, { 長: .3, 量: .3 }); }, 敵: () => 音(110, { 長: .6, 量: .35, 到: 75, 形: 'sawtooth' }), 倒: () => [1319, 1047, 1175, 1568, 2093].forEach((f, i) => 音(f, { t: i * .09, 長: .9, 量: .13 })),
+    勝: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => 音(f, { t: i * .13, 長: .9, 量: .2, 形: 'triangle' })), 箱: () => [392, 494, 587, 740, 880, 1175].forEach((f, i) => 音(f, { t: i * .08, 長: 1, 量: .15 })), 鈕: () => 音(900, { 長: .1, 量: .1 }), 話: () => 音(k ? 620 : 480, { 長: .06, 量: .04 }), 發現: () => [988, 1319, 1760].forEach((f, i) => 音(f, { t: i * .1, 長: .9, 量: .14 })), 步: () => 噪(260, { 長: .09, 量: .07, 類: 'lowpass' })
+  }; J[名]?.();
+}
+/* 真實音效：有專屬聲音的字（盾、補＝防禦和補心）。第一次點畫面後先在背景載好，沒載到就只用合成音 */
+const 字音 = { 虎: '虎', 龍: '龍', 火: '火', 馬: '馬', 牛: '牛', 羊: '羊', 兔: '兔', 蛇: '蛇', 魚: '魚', 猴: '猴', 雞: '雞', 豬: '豬', 鼠: '鼠', 象: '象', 狗: '狗', 犬: '狗', 牠: '狗', 貓: '貓', 咪: '貓', 盾: '盾', 補: '補' }, 樣 = {};
+async function 載字音() { for (const n of new Set(Object.values(字音))) { try { const r = await fetch('音/' + n + '.mp3?v=20270101232555'); if (r.ok) 樣[n] = await C.decodeAudioData(await r.arrayBuffer()); } catch { /* 離線或格式不支援：照用合成音 */ } } }
+export const 有字音 = c => !!樣[字音[c]];
+export function 字響(c, 量 = .9, t = 0) { const b = 樣[字音[c]]; if (!b || !C || !開.聲) return false; const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; g.gain.value = 量; s.connect(g); g.connect(效); s.start(C.currentTime + t); return true; }
+export const 屬響 = (a, k = 1) => { if (C && 開.聲) (屬音[a] || 屬音.光)(k); };
+/* 音樂：三拍子鐘琴，依場面換和弦與速度 */
+let 場面 = '探索', 拍 = 0; export const 換樂 = s => { 場面 = s; };
+const 弦 = { 探索: [[220, 262, 330], [175, 220, 262], [196, 247, 294], [165, 208, 247]], 戰: [[147, 175, 220], [131, 165, 196], [117, 147, 175], [110, 139, 165]], 首領: [[147, 175, 220], [156, 185, 233], [131, 156, 196], [110, 139, 165]], 標題: [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]] };
+function 排樂() { let 下 = C.currentTime + .2; setInterval(() => { if (document.hidden || C.state !== 'running') { 下 = C.currentTime + .2; return; } const 快 = 場面 === '戰' ? .24 : 場面 === '首領' ? .21 : .36; while (下 < C.currentTime + .5) { const c = 弦[場面][Math.floor(拍 / 12) % 4], b = 拍 % 12, t = 下 - C.currentTime; if (開.樂) { if (b % 3 === 0) 音(c[0] / 2, { t, 長: 快 * 3.2, 量: .5, 形: 'triangle', 起: .03, 出: 樂 }); if (b === 0) c.forEach(f => 音(f, { t, 長: 快 * 12, 量: .13, 起: .5, 出: 樂, 形: 'sine' })); if (Math.random() < .72) 音(c[[0, 1, 2, 1, 2, 0][拍 % 6]] * (Math.random() < .3 ? 4 : 2), { t, 長: 1.4, 量: .22, 出: 樂 }); if (場面 !== '探索' && 場面 !== '標題' && b % 3 === 0) 音(70, { t, 長: .16, 量: .9, 到: 40, 出: 樂 }); } 拍++; 下 += 快; } }, 120); }
+/* 朗讀（台灣中文） */
+let 聲 = null; const 找聲 = () => { const v = window.speechSynthesis?.getVoices?.() || []; 聲 = v.find(x => /zh.TW/i.test(x.lang)) || v.find(x => /^zh/i.test(x.lang)) || null; }; if (window.speechSynthesis) { 找聲(); speechSynthesis.onvoiceschanged = 找聲; }
+export function 念(s, 強 = false) { if (!window.speechSynthesis || (!開.念 && !強)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.replace(/[（）「」]/g, '')); u.lang = 'zh-TW'; if (聲) u.voice = 聲; u.rate = .88; speechSynthesis.speak(u); }
+export const 靜 = () => window.speechSynthesis?.cancel();
