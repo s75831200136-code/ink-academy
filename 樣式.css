@@ -10,8 +10,8 @@ svg.字圖{display:inline-block;vertical-align:middle}
 #頂{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 18px 0;display:flex;gap:18px;align-items:flex-start;pointer-events:none}
 #頂 button{pointer-events:auto;width:48px;height:48px;padding:10px;margin-left:auto;flex:none}#頂 button svg{width:100%;fill:var(--淺)}
 #我{width:210px}#心{display:flex;gap:4px;height:26px}#心 i{width:24px;height:22px;background:var(--紅);clip-path:path("M12 21C3 14 0 10 0 6a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 4-3 8-12 15z");transition:.3s}#心 i.空{background:rgba(255,255,255,.18)}
-.魔條{position:relative;height:16px;border-radius:8px;background:rgba(10,16,32,.7);overflow:hidden;margin-top:5px}.魔條 i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#38b6c8,#8ffff0);transition:width .4s}.魔條.滿 i{background:linear-gradient(90deg,#f4b53c,#fff2b0)}.魔條 b{position:relative;display:block;font-size:14px;line-height:16px;text-align:center;text-shadow:0 1px 2px #000}
-#敵條{flex:1;max-width:460px;margin:0 auto;text-align:center;text-shadow:0 2px 6px #000}#敵條 b{font:700 22px var(--楷)}#敵條 .弱{margin-left:10px;font-size:15px;color:var(--金)}#敵條>div{height:14px;border-radius:7px;background:rgba(10,16,32,.75);overflow:hidden;border:1px solid rgba(255,255,255,.25)}#敵條 i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8a5cff,#e18bff);transition:width .6s}
+.魔條{position:relative;height:16px;border-radius:8px;background:rgba(10,16,32,.7);overflow:hidden;margin-top:5px}.魔條>i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#38b6c8,#8ffff0);transition:width .4s}.魔條.滿 i{background:linear-gradient(90deg,#f4b53c,#fff2b0)}.魔條 b{position:relative;display:block;font-size:14px;line-height:16px;text-align:center;text-shadow:0 1px 2px #000}
+#敵條{flex:1;max-width:460px;margin:0 auto;text-align:center;text-shadow:0 2px 6px #000}#敵條 b{font:700 22px var(--楷)}#敵條 .弱{margin-left:10px;font-size:15px;color:var(--金)}#敵條>div{height:14px;border-radius:7px;background:rgba(10,16,32,.75);overflow:hidden;border:1px solid rgba(255,255,255,.25)}#敵條 div i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8a5cff,#e18bff);transition:width .6s}
 #標的{position:absolute;left:50%;transform:translateX(-50%);top:calc(66px + env(safe-area-inset-top));display:flex;gap:12px;align-items:center;background:rgba(14,20,38,.72);padding:6px 8px 6px 20px;border-radius:14px;white-space:nowrap}#標的 button{min-height:44px;padding:4px 14px}
 #搖{position:absolute;left:calc(34px + env(safe-area-inset-left));bottom:calc(34px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;border:2px solid rgba(240,200,105,.5);background:rgba(16,24,40,.35);touch-action:none}#搖 i{position:absolute;left:42px;top:42px;width:56px;height:56px;border-radius:50%;background:radial-gradient(#fff3d2,#d9a548)}
 #看{position:absolute;left:50%;bottom:110px;transform:translateX(-50%)}
@@ -34,7 +34,7 @@ svg.字圖{display:inline-block;vertical-align:middle}
 h2{font:700 32px var(--楷);color:var(--金);margin:0 0 10px}h3{font:700 21px var(--體);margin:22px 0 8px;color:#ffe7ae}.板 .頂列{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .關列{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.關列 button{text-align:left;min-height:84px;line-height:1.35}.關列 small{display:block;font-weight:400;opacity:.8}.關列 .今{border-color:#ffe08a;background:#4c3415}
 .數{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.數 div{background:rgba(255,255,255,.06);border-radius:14px;padding:12px;text-align:center}.數 b{display:block;font-size:34px;line-height:1.2;color:#fff2cf}.進度{height:14px;background:rgba(255,255,255,.12);border-radius:7px;overflow:hidden}.進度 i{display:block;height:100%;background:linear-gradient(90deg,#38b6c8,#8ffff0)}
-table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.13);text-align:left}td.字{font:400 30px var(--楷)}.字磚{display:flex;flex-wrap:wrap;gap:8px}.字磚 button{width:66px;height:66px;padding:0;font:400 38px var(--楷)}.字磚 .會{border-color:#8ff0c0;background:#1c5a48}.字磚 .錯{border-color:#ffb0a2;background:#6b322e}
+table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.13);text-align:left}td.字{font:400 30px var(--楷)}.字磚{display:flex;flex-wrap:wrap;gap:8px}.字磚 b{display:flex;align-items:center;justify-content:center;width:66px;height:66px;border:2px solid;border-radius:12px;font:400 38px var(--楷)}.字磚 button{width:66px;height:66px;padding:0;font:400 38px var(--楷)}.字磚 .會{border-color:#8ff0c0;background:#1c5a48}.字磚 .錯{border-color:#ffb0a2;background:#6b322e}
 textarea,input,select{font:18px var(--體);color:#1b2338;background:#fbf5e6;border:0;border-radius:10px;padding:10px 12px;-webkit-user-select:text;user-select:text}textarea{width:100%;min-height:110px}label{display:inline-flex;gap:8px;align-items:center;margin-right:18px;min-height:44px}input[type=checkbox]{width:24px;height:24px}
 .順列{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.順列 figure{margin:0;background:rgba(255,255,255,.07);border-radius:8px;text-align:center;font-size:14px;padding:2px 4px}
 #載{position:absolute;inset:0;background:#0d1322;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s}#載 .筆名{font:400 72px var(--楷);color:#fff2cf;text-shadow:0 0 30px #ffb13d}.條{width:280px;height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.條 i{display:block;height:100%;width:0;background:var(--金)}
@@ -72,6 +72,14 @@ textarea,input,select{font:18px var(--體);color:#1b2338;background:#fbf5e6;bord
   #鑑訊 .靈{width:44px;height:44px;font-size:29px}
 }
 #院圖 b{color:var(--金);font:700 24px var(--楷)}.左手 #院圖{left:auto;right:calc(156px + env(safe-area-inset-right))}
+/* 書海地圖展開時，旁白留在另一側。 */
+@media(orientation:landscape) and (min-width:1060px){
+  #院圖[data-chapter="2"]:not([hidden])~#旁話{left:64%;max-width:29vw}
+  .左手 #院圖[data-chapter="2"]:not([hidden])~#旁話{left:36%}
+}
 .路線{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.路線 button{padding:5px;font-size:16px;min-width:76px}
 #看{max-width:52vw;background:#16233aeb;color:#ffe9ac;border-color:#e5bf78;bottom:148px}
 @media(max-width:900px){#標的{font-size:16px;gap:8px;padding-left:12px}#看{max-width:45vw}}
+
+/* 考到的字換成注音時，小按鈕裡也要看得清楚 */
+.鈕列 .藏 .注,#敵條 .藏 .注,#我 .藏 .注{font-size:1.15em}

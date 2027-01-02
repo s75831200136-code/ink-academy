@@ -1,9 +1,9 @@
 /* 家長專區（報告、考試設定、匯入生字、備份）與練習室 */
-import { $, S, 存, 今天, 開頁, 標題, 章們, 範圍字, 載課本, 待選音, 課待, 資, 可用, 設練, 考寫, 寫到對, 教, 套設定, 收頁 } from './遊戲.js?v=20270102171230';
-import { 報告, 挑題 } from './複習.js?v=20270102171230';
-import { 有字, 載字, 載擴充表, 未校 } from './字.js?v=20270102171230';
-import { 匯出, 匯入, 淨詞, 存穩 } from './存檔.js?v=20270102171230';
-import * as 畫 from './畫面3D.js?v=20270102171230';
+import { $, S, 存, 今天, 開頁, 標題, 章們, 範圍字, 載課本, 待選音, 課待, 資, 可用, 設練, 考寫, 寫到對, 教, 套設定, 收頁 } from './遊戲.js?v=20270102203024';
+import { 報告, 挑題 } from './複習.js?v=20270102203024';
+import { 有字, 載字, 載擴充表, 未校 } from './字.js?v=20270102203024';
+import { 匯出, 匯入, 淨詞, 存穩 } from './存檔.js?v=20270102203024';
+import * as 畫 from './畫面3D.js?v=20270102203024';
 const 逃 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const 全單元 = () => [...S.家長.單元.map(u => ({ 名: u.名, 鍵: '課:' + u.名, 字: u.字.map(x => x.字), 課: 1 })), ...Object.values(章們).flatMap(d => d.關.filter(g => g.字).map((g, i) => ({ 名: `第 ${d.章} 章 ${g.名}`, 鍵: `${d.章}-${i + 1}`, 字: [...g.字] })))];
 /* 一行一課：「第1課：王 新 衣」或「第1課：王（國王）行（ㄒㄧㄥˊ、行走）」；括號裡可以寫詞或注音 */
@@ -41,7 +41,7 @@ export function 家長頁() {
 export function 練習頁() {
   const 單元 = 全單元(), 態 = c => { const x = S.R.字[c]; return !x ? '' : x.learned ? '會' : x.step === 0 ? '錯' : ''; }, e = 開頁(`<div class="板"><div class="頂列"><h2>練習室</h2><button id="回">回到標題</button></div><p>點一個字就能練習。綠色＝學會了，紅色＝剛寫錯，還要再練。</p><button class="主" id="十">幫我挑 10 個字</button>${單元.map(u => { const 開 = u.字.filter(c => 有字(c) && (u.課 ? !課待(c) : true) && 資(c) && (u.課 || S.教過.includes(c))); return 開.length ? `<h3>${逃(u.名)}</h3><div class="字磚">${開.map(c => `<button data-c="${c}" ${u.課 ? 'data-l' : ''} class="${態(c)}">${c}</button>`).join('')}</div>` : ''; }).join('')}</div>`);
   e.querySelector('#回').onclick = 標題; const 做 = 練這些; e.querySelectorAll('[data-c]').forEach(b => b.onclick = () => 做([b.dataset.c], 'l' in b.dataset));
-  const 可 = [...new Set([...可用(), ...範圍字().filter(c => !課待(c) && 單元.some(u => u.課 && u.字.includes(c)))])]; const t = e.querySelector('#十'); t.disabled = !可.length; t.onclick = () => 做(挑題(S.R, Math.min(10, 可.length), { 可考: 可, 範圍: 範圍字(), 考試日: S.家長.考試日 || null, 今天: 今天() }), S.家長.範圍.some(k => k.startsWith('課:')));
+  const 可 = [...new Set([...可用(), ...範圍字().filter(c => !課待(c) && 單元.some(u => u.課 && u.字.includes(c)))])]; const t = e.querySelector('#十'); t.disabled = !可.length; t.onclick = () => 做(挑題(S.R, Math.min(10, 可.length), { 可考: 可, 範圍: 範圍字(), 考試日: S.家長.考試日 || null, 今天: 今天(), 位: S.R.位 || 0 }), S.家長.範圍.some(k => k.startsWith('課:')));
 }
 /* 練習：寫錯的字，這一輪結束前再寫一次 */
 export async function 練這些(cs, 課本 = false) { 收頁(); 設練(課本 ? '課' : true); try { const 錯 = []; for (let i = 0; i < cs.length; i++) { const c = cs[i]; if (S.教過.includes(c)) { const r = await 寫到對(c); if (!r.對) 錯.push(c); } else if (!(await 教(c, i + 1, cs.length)).對) 錯.push(c); } for (const c of 錯) await 寫到對(c); } finally { 設練(false); } 練習頁(); }

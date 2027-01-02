@@ -45,8 +45,9 @@ export const 倒數日 = (考試日, 今天) => { if (!考試日) return null; c
 export const 考前衝刺 = (考試日, 今天) => { const n = 倒數日(考試日, 今天); return n !== null && n <= 7; };
 
 /* 從「已經教過的字」挑 n 個來考。避開：剛剛才考過的字。
+   位＝以前一共出過幾題：每次只挑一題也照樣輪得到「每 4 題 1 個範圍外」。
    平常：該複習的和沒考過的輪流出（範圍內優先）；考前 7 天：錯過的字先出。 */
-export function 挑題(R, n, { 可考, 範圍 = [], 考試日 = null, 今天, 避開 = [], 亂 = Math.random }) {
+export function 挑題(R, n, { 可考, 範圍 = [], 考試日 = null, 今天, 避開 = [], 位 = 0, 亂 = Math.random }) {
   const 內 = new Set(範圍), 避 = new Set(避開), 洗 = a => a.map(x => [亂(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
   const 排內 = a => { const s = 洗(a); return [...s.filter(c => 內.has(c)), ...s.filter(c => !內.has(c))]; };
   const all = [...new Set(可考)].filter(c => !避.has(c)), I = c => R.字[c];
@@ -55,7 +56,7 @@ export function 挑題(R, n, { 可考, 範圍 = [], 考試日 = null, 今天, �
   const 當天錯 = 內.size ? 當錯全.filter(c => 內.has(c)) : 當錯全, 外剛錯 = 內.size ? 當錯全.filter(c => !內.has(c)) : [];
   const 到期 = 排內(all.filter(c => I(c) && I(c).step >= 1 && I(c).due <= 今天)).sort((a, b) => (內.has(b) - 內.has(a)) || (I(b).ng > 0) - (I(a).ng > 0));
   const 沒考過 = 排內(all.filter(c => !I(c) || I(c).step === null));
-  for (const a of [到期, 沒考過]) { a.內 = a.filter(c => 內.has(c)); a.外 = a.filter(c => !內.has(c)); } 到期.外錯 = 到期.外.filter(c => I(c).ng > I(c).ok);   /* 範圍內先出；範圍外只有常錯的才插隊 */
+  for (const a of [到期, 沒考過]) { a.內 = a.filter(c => 內.has(c)); a.外 = a.filter(c => !內.has(c)); } 到期.外錯 = 到期.外.filter(c => I(c).ng > 0 && (!I(c).learned || I(c).step <= 2 || I(c).ng > I(c).ok)).sort((a, b) => I(a).learned - I(b).learned || (I(a).due < I(b).due ? -1 : I(a).due > I(b).due ? 1 : 0));   /* 範圍內先出；範圍外錯過還沒學會的、學會後第一次回測的、常錯的才插隊，等最久的先 */
   const 率 = c => I(c).ok / I(c).n;
   const 曾錯 = all.filter(c => I(c)?.ng > 0 && !(I(c).step === 0 && I(c).wrongDay === 今天)).sort((a, b) => (內.has(b) - 內.has(a)) || 率(a) - 率(b) || I(a).seq - I(b).seq);
   const 其他 = all.filter(c => I(c)).sort((a, b) => (I(a).learned - I(b).learned) || I(a).seq - I(b).seq);
@@ -64,7 +65,7 @@ export function 挑題(R, n, { 可考, 範圍 = [], 考試日 = null, 今天, �
   const 衝 = 考前衝刺(考試日, 今天);
   while (出.length < n) {
     if (取(當天錯)) continue;
-    const k = 出.length;
+    const k = 位 + 出.length;
     if (衝 && 內.size) { const 弱外 = c => !內.has(c) && !I(c).learned; if (k % 4 === 3) { if (取(外剛錯)) continue; const i = 曾錯.findIndex(c => 弱外(c) && !用.has(c)); if (i >= 0 && 取([曾錯[i]])) continue; }
       if ((k % 3 < 2 && 取(曾錯內)) || 取(沒考過.內) || 取(到期.內) || 取(曾錯內) || 取(其他內) || 取(外剛錯) || 取(曾錯) || 取(到期) || 取(沒考過)) continue; }
     else if (衝) { if ((k % 3 < 2 && 取(曾錯)) || 取(到期) || 取(沒考過) || 取(曾錯) || 取(其他)) continue; }

@@ -1,11 +1,13 @@
 /* 各章的新玩法。c＝遊戲.js 給的工具：{S, 資, 話, 示, 考寫, 鎖, 選字, 記, 停, 音, 畫, 字幕, 自動, 人, 開板, 關板, 等補, 大招詞, 施, 近, 說明} */
-import { 洗牌 } from './複習.js?v=20270102171230';
-import { 筆數提示 } from './筆順.js?v=20270102171230';
-import { 取字, 字圖, 注音 } from './字.js?v=20270102171230';
+import { 洗牌 } from './複習.js?v=20270102203024';
+import { 筆數提示 } from './筆順.js?v=20270102203024';
+import { 取字, 字圖, 注音 } from './字.js?v=20270102203024';
 const 白 = '#f4ecd8', 灰 = 'rgba(255,255,255,.14)', 橙 = '#ffb13d', 抽 = a => a[Math.floor(Math.random() * a.length)];
 /* 把字從筆順中間切成兩半（左右或上下不重疊的地方）→ {k, 向} */
+/* 部件交叉、照縫隙切會切歪的，直接指定前幾筆是一塊 */
+const 指定切 = { 字: { k: 3, 向: '上下', 隙: 0 }, 答: { k: 6, 向: '上下', 隙: 0 } };
 const 切存 = {}; export function 切(c) {
-  if ('門問開關間聞閃'.includes(c)) return null; if (c in 切存) return 切存[c]; const m = 取字(c).m, n = m.length; let 好 = null; const 界 = (a, d) => a.flat().reduce((r, p) => [Math.min(r[0], p[d]), Math.max(r[1], p[d])], [9999, -9999]);
+  if ('門問開關間聞閃'.includes(c)) return null; if (指定切[c]) return 指定切[c]; if (c in 切存) return 切存[c]; const m = 取字(c).m, n = m.length; let 好 = null; const 界 = (a, d) => a.flat().reduce((r, p) => [Math.min(r[0], p[d]), Math.max(r[1], p[d])], [9999, -9999]);
   for (let k = 2; k <= n - 2; k++) for (const d of [0, 1]) { const a = 界(m.slice(0, k), d), b = 界(m.slice(k), d), 隙 = b[0] - a[1]; if (隙 > -130 && (!好 || 隙 > 好.隙)) 好 = { k, 向: d ? '上下' : '左右', 隙 }; } return 切存[c] = 好;
 }
 /* 每一種都是「寫」：沒有選擇題（使用者 2027-01-02） */
@@ -16,7 +18,7 @@ const 圖 = (x, f) => `<span class="題圖小">${字圖(x, f, 60)}</span>`;
 const 少一筆 = x => { const k = Math.floor(Math.random() * 取字(x).m.length); return 圖(x, i => i === k ? null : 白) + '少了一筆，寫出完整的字。'; };
 
 export const 機關表 = {
-  async 部件(關, c) { await c.示(); await c.鎖('拼字書架', 3, x => 切(x), x => 圖(x, i => i < 切(x).k ? 白 : null) + '掉了一半，把整個字寫回去。'); await 收(關, c); },
+  async 部件(關, c) { await c.示(); await c.鎖('拼字書架', 3, x => 切(x), x => 圖(x, i => i < 切(x).k ? 白 : null) + '掉了一塊，從第一筆開始寫出完整的字。'); await 收(關, c); },
   async 形近(關, c) { await c.示(); await c.鎖('揪出冒充花', 3, x => 取字(x).m.length > 4, 少一筆); await 收(關, c); },
   async 筆畫數(關, c) { await c.示(); await c.鎖('潮汐水門', 3, x => 取字(x).m.length > 5, x => `一共 ${取字(x).m.length} 筆${筆數提示(取字(x).m).replace(/^/, '，').replace(/^，$/, '')}，邊寫邊數。`); await 收(關, c); },
   /* 飛行：只看得到起點和終點的雲環，要自己飛出正確的筆畫 */
