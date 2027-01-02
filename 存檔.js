@@ -1,5 +1,5 @@
 /* 存檔：localStorage 主檔＋前一份備份＋IndexedDB 鏡像。讀檔取序號最大、讀得懂的那份；舊版一律升級，不清掉。 */
-import { 新複習, 補鑑 } from './複習.js?v=20270102123045';
+import { 新複習, 補鑑 } from './複習.js?v=20270102125221';
 const 測 = /[?&]test/.test(globalThis.location?.search || ''), 鍵 = '墨光學院_存檔' + (測 ? '_測試' : ''), 版 = 2;
 export const 新檔 = () => ({ 版, 序: 0, 進: { 章: 1, 關: 1, 步: 0 }, 過: {}, R: 新複習(), 教過: [], 險: [], 發: {}, 鑑: {}, 合: {}, 詞: {}, 碑: {}, 寶: [], 發現: {}, 秒: 0, 段: [], 設定: { 樂: true, 聲: true, 念: true, 左手: false }, 家長: { 考試日: '', 單元: [], 範圍: [] } });
 export const 淨詞 = w => String(w).replace(/[^\p{Script=Han}]/gu, '').slice(0, 8);

@@ -1,11 +1,11 @@
 /* 字靈圖鑑：不看答案寫對的字會收進來。銅＝第一次寫對；隔天以後再寫對＝銀；再過三天寫對＝金。只升不降。
    還沒收到的字只給注音，不露出字，免得變成看著抄。 */
-import { S, 開頁, 收頁, 標題, 章們, 材, 課待, 可玩章 } from './遊戲.js?v=20270102123045';
-import { 有字, 載字, 取字, 未校, 注音 } from './字.js?v=20270102123045';
-import { 差日, 加日, 鑑隔 } from './複習.js?v=20270102123045';
-import { 組合表 } from './組合.js?v=20270102123045';
-import { 屬性表 } from './世界.js?v=20270102123045';
-import * as 畫 from './畫面3D.js?v=20270102123045'; import * as 音 from './音效.js?v=20270102123045';
+import { S, 開頁, 收頁, 標題, 章們, 材, 課待, 可玩章 } from './遊戲.js?v=20270102125221';
+import { 有字, 載字, 取字, 未校, 注音 } from './字.js?v=20270102125221';
+import { 差日, 加日, 鑑隔 } from './複習.js?v=20270102125221';
+import { 組合表 } from './組合.js?v=20270102125221';
+import { 屬性表 } from './世界.js?v=20270102125221';
+import * as 畫 from './畫面3D.js?v=20270102125221'; import * as 音 from './音效.js?v=20270102125221';
 export const 階名 = ['', '銅', '銀', '金'];
 const 逃 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), 月日 = d => d.split('-').slice(1).map(Number).join('/');
 const 區們 = () => { const 用 = new Set(), 區 = []; for (let n = 1; n <= 可玩章; n++) { const d = 章們[n]; if (d) for (const g of d.關) if (g.字) 區.push({ 名: `第 ${n} 章　${g.名}`, 字: [...g.字] }); } for (const u of S.家長.單元) 區.push({ 名: u.名, 字: u.字.map(x => x.字).filter(c => !課待(c)) });
