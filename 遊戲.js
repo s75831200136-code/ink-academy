@@ -1,19 +1,19 @@
 /* 墨光學院：流程、戰鬥、教學、介面。畫面在 畫面3D.js，題目在 題目.js，排程在 複習.js */
-import { 合音 } from './詞表.js?v=20270102083048';
-import * as 畫 from './畫面3D.js?v=20270102083048';
-import * as 音 from './音效.js?v=20270102083048';
-import { 場景表, 模型表, 屬性表, 具表, 找場景 } from './世界.js?v=20270102083048';
-import { 機關表 } from './機關.js?v=20270102083048';
-import { 讀檔, 存檔, 新檔, 存小, 讀小 } from './存檔.js?v=20270102083048';
-import { 日, 加日, 記錄, 挑題, 首領題, 洗牌 } from './複習.js?v=20270102083048';
-import { 載字, 載擴充表, 有字, 取字, 字圖, 注音, 未校 } from './字.js?v=20270102083048';
-import { 出題, 出一題, 填 } from './題目.js?v=20270102083048';
-import { 寫字板 } from './寫字板.js?v=20270102083048';
-import { 筆名 } from './筆順.js?v=20270102083048';
-import { 課本版, 課本單元 } from './資料/課本.js?v=20270102083048';
-import { 字魔法 } from './字魔法.js?v=20270102083048';
-import { 載自由, 可自由, 自由資, 認, 評, 用途 } from './自由.js?v=20270102083048';
-import { 家長頁, 練習頁, 練這些 } from './家長.js?v=20270102083048';
+import { 合音 } from './詞表.js?v=20270102090114';
+import * as 畫 from './畫面3D.js?v=20270102090114';
+import * as 音 from './音效.js?v=20270102090114';
+import { 場景表, 模型表, 屬性表, 具表, 找場景 } from './世界.js?v=20270102090114';
+import { 機關表 } from './機關.js?v=20270102090114';
+import { 讀檔, 存檔, 新檔, 存小, 讀小 } from './存檔.js?v=20270102090114';
+import { 日, 加日, 記錄, 挑題, 首領題, 洗牌 } from './複習.js?v=20270102090114';
+import { 載字, 載擴充表, 有字, 取字, 字圖, 注音, 未校 } from './字.js?v=20270102090114';
+import { 填 } from './題目.js?v=20270102090114';
+import { 寫字板 } from './寫字板.js?v=20270102090114';
+import { 筆名 } from './筆順.js?v=20270102090114';
+import { 課本版, 課本單元 } from './資料/課本.js?v=20270102090114';
+import { 字魔法 } from './字魔法.js?v=20270102090114';
+import { 載自由, 可自由, 自由資, 認, 評, 用途 } from './自由.js?v=20270102090114';
+import { 家長頁, 練習頁, 練這些 } from './家長.js?v=20270102090114';
 
 const 參 = new URLSearchParams(location.search), 測 = 參.has('test'), 自動 = 測 && 參.has('auto');
 const 正式章 = 1; export const 可玩章 = 測 && +參.get('open') || 正式章, 總章 = 10;
@@ -26,7 +26,7 @@ addEventListener('error', () => 計.例外++); addEventListener('unhandledreject
 
 /* ---------- 章節資料 ---------- */
 export const 章們 = {}; const 字表 = {}; let 擴 = {};
-export async function 載章(n) { if (章們[n]) return 章們[n]; const d = (await import(`./資料/第${String(n).padStart(2, '0')}章.js?v=20270102083048`)).default; d.表 = d.字.trim().split('\n').map(l => { const [字, 音2, 詞, 句, 屬, 形, 招, 述] = l.split('|'); return 字表[字] = { 字, 音: 音2, 詞: 詞.split(','), 句, 屬, 形, 招, 述, 章: n }; }); return 章們[n] = d; }
+export async function 載章(n) { if (章們[n]) return 章們[n]; const d = (await import(`./資料/第${String(n).padStart(2, '0')}章.js?v=20270102090114`)).default; d.表 = d.字.trim().split('\n').map(l => { const [字, 音2, 詞, 句, 屬, 形, 招, 述] = l.split('|'); return 字表[字] = { 字, 音: 音2, 詞: 詞.split(','), 句, 屬, 形, 招, 述, 章: n }; }); return 章們[n] = d; }
 let 練 = false; const 屬列 = Object.keys(屬性表), 形列 = ['射', '升', '落', '環', '波', '召', '盾'];
 /* 專屬魔法的屬性、招名（內建字沿用各章寫好的） */
 const 專 = c => { const m = 字魔法[c], o = {}; if (m) for (const k of ['屬', '形', '招', '述']) if (m[k]) o[k] = m[k]; return o; };
@@ -48,11 +48,13 @@ const 冒險學 = c => { const b = 字表[c]; if (!b) return false; const g = �
 /* 冒險裡用內建讀音教過的字 */
 const 險學 = c => { S.險 ??= []; if (!S.險.includes(c)) S.險.push(c); };
 export const 可用 = () => S.教過.filter(c => 有字(c) && 資(c) && (!字表[c] || (課字們(c).length && 定音(c) === 字表[c].音) || 冒險學(c)));
-export async function 載課本() { const c = [...new Set([...S.家長.單元.flatMap(u => u.字.map(x => x.字)), ...S.教過.filter(x => !字表[x]), ...Object.keys(S.發).filter(x => S.發[x]?.錯), ...(S.進.補寫中 ? [S.進.補寫中] : []), ...(S.進.戰?.待 || []).map(x => x.字)])]; if (!c.length) return; await 載字(c); if (!Object.keys(擴).length) 擴 = await fetch('./資料/擴充音.json?v=20270102083048').then(r => r.ok ? r.json() : {}).catch(() => ({})); }
+export async function 載課本() { const c = [...new Set([...S.家長.單元.flatMap(u => u.字.map(x => x.字)), ...S.教過.filter(x => !字表[x]), ...Object.keys(S.發).filter(x => S.發[x]?.錯), ...(S.進.補寫中 ? [S.進.補寫中] : []), ...(S.進.戰?.待 || []).map(x => x.字)])]; if (!c.length) return; await 載字(c); if (!Object.keys(擴).length) 擴 = await fetch('./資料/擴充音.json?v=20270102090114').then(r => r.ok ? r.json() : {}).catch(() => ({})); }
 /* 考試範圍的字（家長勾的單元；沒勾＝全部教過的） */
 export const 範圍字 = () => { const o = []; for (const k of S.家長.範圍) { if (k.startsWith('課:')) { const u = S.家長.單元.find(x => x.名 === k.slice(2)); if (u) o.push(...u.字.map(x => x.字).filter(c => !課待(c))); } else { const [a, b] = k.split('-').map(Number); if (章們[a]?.關[b - 1]) o.push(...章們[a].關[b - 1].字); } } return [...new Set(o)].filter(c => 有字(c) && 資(c)); };
 /* 課本裡還沒在遊戲寫過的字（學校教過了，直接考；寫錯才教） */
 const 課新 = () => { if (!S.家長.單元.length) return []; const 教 = new Set(S.教過), 全 = [...new Set([...範圍字(), ...S.家長.單元.flatMap(u => u.字.map(x => x.字))])]; return 全.filter(c => !教.has(c) && 課字(c) && 有字(c) && !課待(c) && 資(c) && (!字表[c] || 定音(c) === 字表[c].音)); };
+/* 這一關的生字：第一次寫到就算開始學（不先教；寫錯了才看筆順、描一次） */
+const 學到 = c => { if (練 || !章們[S.進.章]?.關[S.進.關 - 1]?.字?.includes(c)) return false; if (!S.教過.includes(c)) S.教過.push(c); 險學(c); return true; };
 const 收課 = c => { if (!S.教過.includes(c)) S.教過.push(c); 存(); };
 /* 內建的課本生字：每個版本只放進存檔一次，家長刪掉就不會再出現 */
 /* 舊檔的內建詞還是改版前的樣子、或少了例句：只換掉跟舊內建完全一樣的，家長自己改過的不動 */
@@ -93,6 +95,13 @@ export async function 話(列, 出場 = true) {
   顯('#話', 0); 音.靜(); if (出場) 畫.送客();
 }
 
+/* 邊走邊聽：故事放在畫面上方自己往下播，不用點、不擋走路和寫字（寫字、看對話時先停著） */
+let 旁號 = 0; async function 旁話(列) {
+  const n = ++旁號, e = $('#旁話'); if (自動) return; const 忙 = () => ['#寫', '#話', '#紙頁'].some(s => !$(s).hidden);
+  for (const [誰, 句] of 列) { while (忙()) { await 停(.3); if (n !== 旁號) return; } e.querySelector('b').textContent = 誰 === '旁白' ? '' : 誰; e.querySelector('span').textContent = 句; 顯('#旁話', 1); 音.念(句); for (let t = 1.8 + 句.length * .2; t > 0 && !忙(); t -= .2) { await 停(.2); if (n !== 旁號) return; } 顯('#旁話', 0); await 停(.25); if (n !== 旁號) return; }
+}
+const 收旁 = () => { 旁號++; 顯('#旁話', 0); };
+
 /* ---------- 走路 ---------- */
 async function 走(k, 文, 等 = null) {
   顯('#標的', 1); 顯('#搖', 1); $('#標的 span').textContent = 文; if (野) 野.標 = true; 畫.玩.可動 = true; const t = 畫.時(); let 看守 = setInterval(() => { 野看(); const n = !野?.忙 && 畫.近物(); 顯('#看', n && !自動); $('#看').onclick = () => 發現(n); if (自動 && n && Math.random() < .2) 發現(n); }, 200);
@@ -105,7 +114,7 @@ function 接操作() {
   j.addEventListener('pointerdown', e => { id = e.pointerId; try { j.setPointerCapture(id); } catch { } 動(e); }); j.addEventListener('pointermove', e => e.pointerId === id && 動(e)); for (const t of ['pointerup', 'pointercancel']) j.addEventListener(t, e => e.pointerId === id && 搖歸零());
   const c = $('#景'); let v = null; c.addEventListener('pointerdown', e => { v = [e.pointerId, e.clientX, e.clientY]; try { c.setPointerCapture(e.pointerId); } catch { } }); c.addEventListener('pointermove', e => { if (!v || v[0] !== e.pointerId) return; 畫.轉頭(-(e.clientX - v[1]) * .0042, -(e.clientY - v[2]) * .0032); v[1] = e.clientX; v[2] = e.clientY; }); for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, () => v = null);
   const K = {}; const 鍵 = () => { 畫.玩.mx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0); 畫.玩.my = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0); }; addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; K[e.code] = 1; 鍵(); }); addEventListener('keyup', e => { K[e.code] = 0; 鍵(); });
-  $('#寫鈕').onclick = () => { 音.響('鈕'); 野寫(); }; $('#帶路').onclick = () => { 音.響('鈕'); 畫.自走(); }; addEventListener('resize', () => { 畫.尺寸(); if (!$('#寫').hidden) { 讓位(); 量板(); } }); for (const t of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(t, e => e.preventDefault()); addEventListener('touchmove', e => { if (!e.target.closest('#紙頁,#選')) e.preventDefault(); }, { passive: false });
+  $('#寫鈕').onclick = () => { 音.響('鈕'); 野寫(); }; $('#帶路').onclick = () => { 音.響('鈕'); 畫.自走(); }; addEventListener('resize', () => { 畫.尺寸(); if (!$('#寫').hidden) { 讓位(); 量板(); } }); for (const t of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(t, e => e.preventDefault()); addEventListener('touchmove', e => { if (!e.target.closest('#紙頁')) e.preventDefault(); }, { passive: false });
   addEventListener('pointerdown', () => { 音.解鎖(); }, { capture: true }); let t0 = Date.now(); setInterval(() => { const t = Date.now(), d = (t - t0) / 1000; t0 = t; if (!document.hidden && d < 15 && S && !$('#頂').hidden) { S.秒 += d; const x = S.R.每日[今天()] ??= { n: 0, ok: 0, 秒: 0 }; x.秒 = (x.秒 || 0) + d; if (S.進.步 || S.進.計) S.進.秒 = (S.進.秒 || 0) + d; } }, 5000); addEventListener('pagehide', () => S && 存()); document.addEventListener('visibilitychange', () => { if (document.hidden) { S && 存(); 音.靜(); 搖歸零(); } });
 }
 
@@ -127,7 +136,7 @@ const 題文 = q => `${注音(q.音)}　${形示(q)}${q.句 ? 填(q.句, `<b cla
 const 題念 = q => q.句 ? q.句 : `${q.詞[0]}的${q.字}`;
 /* 考默寫。回傳結果；寫錯會馬上看到正確筆順和解說 */
 export async function 考寫(c, { 型 = '默寫', 收 = true, 模 = '默', 題 = '', 念 = '', 後 = null } = {}) {
-  const q = 材(c), 色 = 屬性表[q.屬].色; 開板(題 || 題文(q)); 念 ||= 題念(q); 鈕('寫', 念); 音.念(念); const r = await 等寫(c, 模, 色); 鈕(''); if (型 === '補寫' && !r.對 && !r.提示 && !r.錯.順序 && !r.錯.方向 && !r.錯.連筆 && !r.錯.轉折) { r.對 = true; r.級 = 1; } 記(c, r.對, 型, r.錯處); 後?.(r);   /* 後：跟成績同時存進度，這時離開也不會重算一次 */
+  const q = 材(c), 色 = 屬性表[q.屬].色; 開板(題 || 題文(q)); 念 ||= 題念(q); 學到(c); 鈕('寫', 念); 音.念(念); const r = await 等寫(c, 模, 色); 鈕(''); if (型 === '補寫' && !r.對 && !r.提示 && !r.錯.順序 && !r.錯.方向 && !r.錯.連筆 && !r.錯.轉折) { r.對 = true; r.級 = 1; } 記(c, r.對, 型, r.錯處); 後?.(r);   /* 後：跟成績同時存進度，這時離開也不會重算一次 */
   if (r.級) { 音.響(r.級 === 3 ? '完美' : '對'); const 名 = ['', '成功！', '漂亮！', '完美！'][r.級]; 說(`${名}　工整 ${r.工整} 分`, '教'); await 停(.75); } else await 解說(c, r);
   if (收) 關板(); return r;
 }
@@ -152,17 +161,9 @@ export async function 教(c, 第, 共, 後 = null) {
 }
 
 /* ---------- 選擇題 ---------- */
-export async function 考選(q, 頭, 後 = null) {
-  const e = $('#選'); $('#傷').innerHTML = ''; $('#字幕').classList.remove('現'); e.innerHTML = `<div class="頭">${頭}</div><div class="問">${q.問}</div><div class="格">${q.選.map((o, i) => `<button data-i="${i}">${o.html}</button>`).join('')}</div><div class="解"></div>`; 顯('#選', 1); 人(8); let i; if (自動) { await 停(.1); i = Math.random() < .86 ? q.選.findIndex(o => o.對) : 0; } else i = await new Promise(r => e.querySelector('.格').onclick = ev => { const b = ev.target.closest('button'); if (b) r(+b.dataset.i); });
-  const 對 = !!q.選[i].對, b = e.querySelectorAll('.格 button'); e.querySelector('.格').onclick = null; b.forEach((x, j) => { x.disabled = true; x.style.opacity = q.選[j].對 || j === i ? 1 : .4; if (q.選[j].對) x.classList.add('是'); else if (j === i) x.classList.add('非'); }); 音.響(對 ? '對' : '錯'); 記(q.字, 對, q.型, 對 ? null : `${q.型}答錯`); 後?.(對); const 解 = e.querySelector('.解'); 解.innerHTML = `<b>${對 ? '答對了！' : '正確答案：'}</b>${q.解}`;
-  if (對) await 停(.9); else { 人(5); 解.insertAdjacentHTML('beforeend', '<br><button class="主">我知道了</button>'); 解.scrollIntoView({ block: 'end' }); if (自動) await 停(.1); else await 點擊(解.querySelector('button')); } 顯('#選', 0); return 對;
-}
-
 /* ---------- 戰鬥 ---------- */
 const 本章 = () => 章們[S.進.章], 本關 = () => 本章().關[S.進.關 - 1];
 let 近寫 = [], 連 = 0;
-const 題型章 = { 1: ['第幾筆', '下一筆', '選字', '筆畫數'], 2: ['部件', '選字', '詞語', '下一筆'], 3: ['冒充', '找錯', '選字', '下一筆'], 4: ['筆畫數', '第幾筆', '選字', '比筆畫'], 5: ['下一筆', '第幾筆', '選字', '詞語'], 6: ['第幾筆', '找錯', '筆畫數', '選字'], 7: ['詞語', '選字', '部件'], 8: ['找錯', '冒充', '選字'], 9: ['下一筆', '第幾筆', '詞語'] };
-const 出 = (c, 型 = 題型章[S.進.章] || ['第幾筆', '下一筆', '選字', '筆畫數', '詞語', '找錯']) => 出一題(資, c, S.教過, 型);
 const 避近 = n => 近寫.slice(-Math.min(n, Math.max(0, S.教過.length - 4)));
 /* 雙字大招：題目和朗讀都用整個詞，不沿用單字的例句 */
 function 大招題(w, k) { if (!合音.has(w)) return {}; return { 題: `<b style="color:var(--金)">雙字大招　第 ${k + 1} 個字</b>　${[...w].map((x, i) => i < k ? x : `<b class="空">${注音(資(x).音)}</b>`).join('')}`, 念: `${w}的${w[k]}` }; }
@@ -172,7 +173,7 @@ async function 選卡(手, 敵弱, 逼) {
 }
 /* 戰鬥進度：血量、回合、寫過的字、還沒擋的攻擊、魔力一起存，重開不能跳過 */
 const 存戰 = 狀 => { if ('場' in 狀) { if (狀.場 >= 0) { const 用 = { ...狀.用 }, t = 狀.待[0]; if (t && !t.大 && 用[t.字] && --用[t.字] < 1) delete 用[t.字]; S.進.敵[狀.場] = { 血: 狀.血 / 狀.滿, 用, 次: 狀.次 }; }   /* 還沒飛出去就離開：這個字不算用過 */ S.進.盾 = 狀.盾; S.進.魔 = 魔; S.進.心 = 心; S.進.連 = 連; return 存(); } S.進.戰 = { 血: 狀.血 / 狀.滿, 破: 狀.破, 輪: 狀.輪, 擋: 狀.擋, 用: 狀.用, 待: 狀.待, 盾: 狀.盾, 大: 狀.大 || null }; S.進.魔 = 魔; S.進.心 = 心; S.進.連 = 連; 存(); };   /* 待＝已經寫好、還沒打出去的魔法 */
-/* 格擋的題目另外放：重開還是同一題、選項順序也一樣 */
+/* 格擋要寫的字另外放：重開還是同一個字 */
 const 問號 = 狀 => `${S.進.章}-${S.進.關}-${S.進.步}-${狀.輪}`;
 async function 出招(E, 狀, c, 倍 = 1, 大招 = false, r) {
   const q = 材(c), A = 屬性表[q.屬], 弱 = q.屬 === 狀.弱, 用 = r.自 && !大招 && r.級 && 倍 ? 用途(c) : ''; if (用) 倍 *= .5; if (r.級 === 3) 連++; else if (!r.級) 連 = 0; const k = [0, .75, 1, 1.35][r.級] * (弱 ? 1.25 : 1) * 倍 * (r.級 === 3 ? 1 + Math.min(.4, (連 - 1) * .1) : 1), 原傷 = Math.round(100 * k * (1 + 值('傷') * .03 + (等級() - 1) * .01)), 傷 = !E ? 0 : r.描過 || !狀.破 ? Math.max(0, Math.min(原傷, Math.ceil(狀.血) - 1)) : 原傷;   /* 最後一擊要先寫對過指定的咒語；筆順寫錯的也不行 */
@@ -198,7 +199,7 @@ async function 自由寫(取狀, 靈) {
     if (!c) { 說('這個字我還不認識，換一個字試試看', '錯'); await 停(1.3); if (自動) 計.認不得 = (計.認不得 || 0) + 1; continue; }
     if (未校.has(c)) { 說(`「${c}」的筆順我還要再確認，先換一個字`, '教'); await 停(1.5); continue; }
     if (場) { 狀 = 取狀(); 用 = 狀.用; }   /* 邊走邊寫：打誰，以寫完那一刻為準 */
-    計.自由++; if (自動 && c !== 想) 計.認錯 = (計.認錯 || 0) + 1; 近寫.push(c); const 課 = 課新().includes(c), 學過 = 課 || 可用().includes(c), 次 = 用[c] = (用[c] || 0) + 1, 首見 = !學過 && !S.發[c], 該 = 學過 && 該複(c);
+    計.自由++; if (自動 && c !== 想) 計.認錯 = (計.認錯 || 0) + 1; 近寫.push(c); const 課 = 課新().includes(c), 學過 = 課 || 可用().includes(c) || 學到(c), 次 = 用[c] = (用[c] || 0) + 1, 首見 = !學過 && !S.發[c], 該 = 學過 && 該複(c);
     if (課) 收課(c); if (學過) 記(c, r.對, '自由', r.錯處); else 發記(c, r.對); 存計();
     let 倍 = [1, .6, .35, 0][Math.min(3, 次 - 1)] * (.7 + Math.min(20, 取字(c).m.length) * .03) * (靈.includes(c) || c === 挑戰 ? 1.4 : 該 ? 1.25 : 1);
     狀.待 = [{ 字: c, 自: true, 級: r.對 ? r.級 : 1, 倍: r.對 ? 倍 : 倍 * .5, ...(r.對 ? {} : { 描過: true, 補: true }) }]; if (r.對) 魔 = Math.min(100, 魔 + [0, 10, 14, 18][r.級] + 值('魔') * .4); 存戰(狀);   /* 筆順錯了：看解說、照著描一次，魔法還是會出來，只是比較弱 */
@@ -221,7 +222,7 @@ function 野收() { 顯('#寫鈕', 0); 顯('#敵條', 0); 畫.鎖定(null); if (
 async function 野寫() {
   if (!野 || 野.忙 || 看中 || !畫.玩.可動) return; 野.忙 = 畫.玩.忙 = true; document.body.classList.add('寫中'); 顯('#寫鈕', 0); 顯('#看', 0); 顯('#標的', 0); let 倒 = null;
   try {
-    const 課 = 課新().slice(0, 2), 靈 = [...課, ...(可用().length ? 選字(3 - 課.length, [...課, ...避近(3)]) : [...本關().字].slice(0, 3 - 課.length))], r = await 自由寫(野狀, 靈); 人(1.5);
+    const 生 = 洗牌([...(本關().字 || '')].filter(c => 有字(c) && !可用().includes(c))).slice(0, 2), 課 = 課新().filter(c => !生.includes(c)).slice(0, 生.length ? 1 : 2), 靈 = [...生, ...課]; if (靈.length < 3 && 可用().length) 靈.push(...選字(3 - 靈.length, [...靈, ...避近(3)])); const r = await 自由寫(野狀, 靈); 人(1.5);
     if (r === '大') { const 狀 = 野狀(), w = 大招詞.前, a = []; for (const [k, c] of [...w].entries()) { await 考寫(c, { 收: false, ...大招題(w, k), 後: x => a.push(x) }); 近寫.push(c); } 關板(); if (a.every(x => x.對)) { 魔 = 0; 畫頂(); for (const c of w) if (!倒) 倒 = await 野打(狀, { 字: c, 級: Math.min(...a.map(x => x.級)), 倍: .9, 大: true }); } else { 字幕('大招沒有成功', '兩個字都寫對才會放出來，魔力幫你留著', '#9fb0c8', 1.8); await 停(1.6); } }
     else if (r !== '收') { const t = r.待[0]; if (t.補) { await 描練(t.字, '跟著描一次，就能施放魔法'); 關板(); } 倒 = await 野打(r, t); }
   } finally { 野.忙 = 畫.玩.忙 = false; document.body.classList.remove('寫中'); if (野.標) 顯('#標的', 1); if (倒 !== null) 野.倒?.(倒); }
@@ -237,7 +238,7 @@ async function 野打(狀, t) {
 }
 /* 這一步要趕走的怪；先前在路上就打倒了，直接過 */
 async function 清怪(i, k, 名) {
-  if (!野.敵[i]) return; if (!S.會野) { await 話([['摺摺', `前面有${名}！按「寫字」，想寫什麼字就寫什麼，魔法會直接飛過去。`], ['摺摺', '不用站著不動，邊走邊寫也可以。看到怪物，隨時都能出手！']]); S.會野 = 1; 存(); }
+  if (!野.敵[i]) return;
   const 完 = new Promise(r => 野.倒 = j => { if (j === i) r(); }); 野.等 = true; await 走(k, `趕走${名}：走近牠，按「寫字」`, 完); 野.等 = false; 野.倒 = null;
 }
 /* 單：指定要考的字順序（首領總複習用） */
@@ -247,10 +248,10 @@ async function 戰鬥(E, [名, 幾, 弱], { 首領 = false, 始 = null, 段 = ''
   const 首 = 首領 ? 備首() : null; let 剛錯 = '', 剛數 = {};
   const 補 = () => { if (首) for (const c of 首.待) { if (手.length >= 3) break; if (!手.includes(c) && (c !== 剛錯 || 首.待.length < 4)) 手.push(c); } const 池 = 首 ? 章字() : 可用(); if (手.length < 3) for (const c of 選字(3 - 手.length, [...手, ...避近(3)], 池)) 手.push(c); if (!手.length) 手.push(...選字(3, [], 池)); }; const 手 = [], 略 = {}, 用 = 狀.用;
   const 沒對 = async c => { 剛錯 = c; 剛數[c] = (剛數[c] || 0) + 1; if (剛數[c] >= 2) { await 描練(c); 關板(); } };
-  /* 敵人反擊：答題格擋 */
+  /* 首領反擊：寫對一個字就擋下來（不出選擇題，使用者 2027-01-02）。要寫的字先記下來，重開還是同一個 */
   const 反擊 = async () => {
-    音.響('敵'); 字幕(`${名} 要攻擊了！`, '答對就能擋下來', '#c79bff', 1); await 停(.8); const 守 = 首 ? 章字() : 可用(); let q = 讀小('問', 問號(狀)); if (!q || !資(q.字) || q.型 === '注音') {   /* 舊存檔留著的發音題也換掉 */ q = 出(選字(1, [...手, ...避近(2)], 守)[0] || 選字(1, 手, 守)[0] || 亂(守)); 存小('問', 問號(狀), q); }
-    let 罩 = false; const ok = await 考選(q, '看穿攻擊，張開護盾！', 對 => { 計.格擋++; if (對) 魔 = Math.min(100, 魔 + 10); 罩 = !對 && 狀.盾; if (罩) 狀.盾 = false; else if (!對) 心--; 狀.擋 = false; 存小('問'); 存計(); 存戰(狀); }); if (ok) { 畫.敵攻(E, true); await 停(.5); 音.響('擋'); 字幕('擋住了！', '魔力 +10', '#ffe6a0', 1); } else if (罩) { 有盾 = false; 畫.敵攻(E, true); await 停(.5); 音.響('擋'); 字幕('護盾幫你擋住了！', '用掉了，再寫一個防禦的字就會回來', '#8ffff0', 1.4); } else { 畫.敵攻(E, false); await 停(.5); 音.響('受'); } 畫頂(); await 停(.5); if (心 <= 0) { await 停(.3); await 話([['摺摺', '還好嗎？我的紙給你靠一下。來，心補滿了，我們繼續！']]); 心 = 滿心(); 畫頂(); await 畫.對戰鏡頭(E); }
+    音.響('敵'); 字幕(`${名} 要攻擊了！`, '寫對一個字，就能擋下來', '#c79bff', 1); await 停(.8); const 守 = 首 ? 章字() : 可用(); let c = 讀小('問', 問號(狀))?.字; if (!c || !資(c) || !守.includes(c)) { c = 首?.待.find(x => !手.includes(x) && x !== 剛錯) || 選字(1, [...手, ...避近(2)], 守)[0] || 亂(守); 存小('問', 問號(狀), { 字: c }); }
+    let 罩 = false; const { 對: ok } = await 考寫(c, { 題: `<b style="color:var(--金)">寫對就能擋住！</b>　${題文(資(c))}`, 後: ({ 對 }) => { 計.格擋++; if (對) 魔 = Math.min(100, 魔 + 10); 罩 = !對 && 狀.盾; if (罩) 狀.盾 = false; else if (!對) 心--; 狀.擋 = false; 存小('問'); 存計(); 存戰(狀); } }); 近寫.push(c); if (ok) { 畫.敵攻(E, true); await 停(.5); 音.響('擋'); 字幕('擋住了！', '魔力 +10', '#ffe6a0', 1); } else if (罩) { 有盾 = false; 畫.敵攻(E, true); await 停(.5); 音.響('擋'); 字幕('護盾幫你擋住了！', '用掉了，再寫一個防禦的字就會回來', '#8ffff0', 1.4); } else { 畫.敵攻(E, false); await 停(.5); 音.響('受'); } 畫頂(); await 停(.5); if (心 <= 0) { await 停(.3); await 話([['摺摺', '還好嗎？我的紙給你靠一下。來，心補滿了，我們繼續！']]); 心 = 滿心(); 畫頂(); await 畫.對戰鏡頭(E); }
   };
   /* 把寫好的魔法打出去。要補描的先描完；中途離開，回來從這裡接 */
   const 打 = async 接 => { while (狀.待.length && 狀.血 > 0) { const t = 狀.待[0]; if (t.補) { if (接) await 話([['摺摺', `剛才的「${t.字}」還沒描完，描好就能施放魔法。`]], false); await 描練(t.字, '跟著描一次，就能施放魔法'); 關板(); t.補 = false; 存戰(狀); } await 出招(E, 狀, t.字, t.倍, !!t.大, { 級: t.級, 描過: t.描過, 自: t.自 }); } };
@@ -279,30 +280,33 @@ async function 戰鬥(E, [名, 幾, 弱], { 首領 = false, 始 = null, 段 = ''
 }
 
 /* ---------- 機關：每章一種 ---------- */
+/* 機關一句話說明，不用點 */
+const 示 = async () => { 字幕(本章().機關, 本章().機關說明, '#c79bff', 1.7); await 停(1.5); };
 const 機關 = {
-  async 點亮(關) { await 話([['摺摺', 本章().機關說明]]); const 可 = 可用(), 新 = [...關.字].filter(c => 可.includes(c)), 試 = 洗牌(新).slice(0, 2); for (let i = 0; i < 2; i++) { const r = await 寫到對(試[i]); 近寫.push(試[i]); const q = 資(試[i]), a = 畫.施法(null, { 字: 試[i], 描: 取字(試[i]).s, 屬: q.屬, 形: '環', 級: Math.max(1, r.級) }); await a.中了; 音.響('發現'); 字幕(`點亮了 ${i + 1}／2`, '', '#ffe08a', 1); await a.完; } await 鎖('筆順鎖', ['第幾筆', '下一筆'], 3); }
+  async 點亮(關) { await 示(); const 試 = 洗牌([...關.字].filter(有字)).slice(0, 2); for (let i = 0; i < 2; i++) { const r = await 寫到對(試[i]); 近寫.push(試[i]); const q = 資(試[i]), a = 畫.施法(null, { 字: 試[i], 描: 取字(試[i]).s, 屬: q.屬, 形: '環', 級: Math.max(1, r.級) }); await a.中了; 音.響('發現'); 字幕(`點亮了 ${i + 1}／2`, '', '#ffe08a', 1); await a.完; } await 鎖('光之鎖', 3); }
 };
 /* 給 機關.js 用的工具 */
-const 工具箱 = () => ({ S, 資, 話, 考寫: 寫到對, 考選, 鎖, 選字, 記, 停, 音, 畫, 字幕, 自動, 人, 開板, 關板, 等補, 大招詞, 大招題, 說明: 本章().機關說明, 教過: 可用(), 近: c => 近寫.push(c),
+const 工具箱 = () => ({ S, 資, 話, 示, 考寫: 寫到對, 鎖, 選字, 記, 停, 音, 畫, 字幕, 自動, 人, 開板, 關板, 等補, 大招詞, 大招題, 說明: 本章().機關說明, 教過: 可用(), 近: c => 近寫.push(c),
   async 施(c, r, 大招 = false) { 近寫.push(c); 音.字響(c, .9, .2); const q = 資(c), a = 畫.施法(null, { 字: c, 描: 取字(c).s, 屬: q.屬, 形: q.形, 級: Math.max(1, r.級), 大招 }); await a.中了; 音.屬響(q.屬, 音.有字音(c) ? .35 : .8); await a.完; } });
 /* 補一筆：只判定缺的那一筆 */
 async function 等補(c, k, 題) { 開板(題); 說('想一想少了哪一筆，把它補上去'); const p = 板.寫(c, '補', 屬性表[資(c).屬].色, k); 人(6); if (自動) { await 停(.05); if (Math.random() < .12) 板.交筆([[100, 100], [900, 950]]); let n = 0; while (板.可寫 && n++ < 6) 板.交筆(取字(c).m[k]); } const r = await p; 記(c, r.對, '缺筆', r.對 ? null : `第 ${k + 1} 筆補錯`); 音.響(r.對 ? '對' : '錯'); 說(`補好了！這是「${c}」的第 ${k + 1} 筆，一共 ${取字(c).m.length} 筆。`, '教'); await 停(1); 關板(); return r.對; }
-/* 答對 n 題才會打開；答錯換一題 */
-async function 鎖(名, 型, n, 濾 = () => true) {
-  let 開 = 0, 避 = [], 連錯 = 0; const 全 = 可用(), 長夠 = 全.filter(x => 取字(x).m.length > 4), 合 = 長夠.filter(濾), 池 = 合.length ? 合 : 長夠.length ? 長夠 : 全;
-  const 挑 = () => { let q = null; for (let i = 0; i < 10; i++) { let c = 選字(1, [...避, ...避近(1)], 池)[0]; if (!c) { 避 = 避.slice(-1); c = 選字(1, 池.length > 1 ? 避 : [], 池)[0] || 亂(池); } 避.push(c); q = 出(c, 型); if (型.includes(q.型)) break; } return q; };
-  while (開 < n) { const q = 挑(); if (await 考選(q, `${名}　${開}／${n}`)) { 開++; 畫.閃光(0xffe08a, .3); 音.響('發現'); 連錯 = 0; await 停(.35); } else if (++連錯 >= 2) { 連錯 = 0; await 話([['摺摺', '別急，我們先把這個字看清楚。']]); await 描練(q.字); 關板(); } }
+/* 寫對 n 個字才會打開。題：這一種機關的題目樣子（不給就用一般題目） */
+async function 鎖(名, n, 濾 = () => true, 題 = null) {
+  const 全 = 可用(), 廣 = 全.length < 6 ? [...new Set([...全, ...(本關().字 || '')])].filter(c => 有字(c) && 資(c)) : 全, 合 = 廣.filter(濾), 池 = 合.length >= n ? 合 : 廣, 避 = [];
+  for (let i = 0; i < n; i++) { const c = 選字(1, [...避, ...避近(2)], 池)[0] || 選字(1, 避, 池)[0] || 亂(池); 避.push(c); await 寫到對(c, { 題: `<b style="color:var(--金)">${名}　${i + 1}／${n}</b>　${題 && 濾(c) ? 題(c) : ''}${題文(資(c))}` }); 近寫.push(c); 關板(); 畫.閃光(0xffe08a, .2); 音.響('發現'); 字幕(`${名}　${i + 1}／${n}`, '', '#ffe08a', .7); await 停(.35); }
 }
 
 /* ---------- 一關 ---------- */
-function 排步(關) { return 關.首領 ? [['開場'], ['預備'], ['首領', 0], ['首領', 1], ['首領', 2], ['首領寶'], ['補考'], ...(關.終 ? [['終']] : []), ['收尾']] : [['開場'], ['暖身', 'L'], ['學', 0, 'L'], ['戰', 0, '1'], ['機關', 'G'], ['學', 4, 'M'], ['途中'], ['戰', 1, '2'], ['戰', 2, '3'], ['寶箱', 'T'], ['補考'], ['收尾', 'E']]; }
+function 排步(關) { return 關.首領 ? [['開場'], ['預備'], ['首領', 0], ['首領', 1], ['首領', 2], ['首領寶'], ['補考'], ...(關.終 ? [['終']] : []), ['收尾']] : [['開場'], ['戰', 0, '1'], ['機關', 'G'], ['暖身', 'M'], ['途中'], ['戰', 1, '2'], ['戰', 2, '3'], ['寶箱', 'T'], ['補考'], ['收尾', 'E']]; }
+/* 2027-01-02 拿掉開頭的暖身和教新字：一進來就能走、能打。舊存檔的步數換成新的 */
+const 舊步 = [0, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 async function 黑(f) { const e = $('#暗角'); e.style.background = '#0d1322'; await new Promise(r => setTimeout(r, 420)); await f(); await 停(.15); e.style.background = ''; }
 async function 玩關(章, 關號) {
-  await 載章(章); if (S.進.章 !== 章 || S.進.關 !== 關號) S.進 = { 章, 關: 關號, 步: 0 }; const 關 = 本關(), 步們 = 排步(關), 名 = 找場景(章, 關號, 關); 收頁(); Object.assign(計, { 人: 0, 題: 0, 對: 0, 寫: 0, 格擋: 0, 補: 0, 自由: 0, 錯字: [], 字: [] }, S.進.計 || {}, { 起時: 畫.時() }); 心 = S.進.心 > 0 ? Math.min(S.進.心, 滿心()) : 滿心(); 魔 = S.進.魔 || 0; 連 = S.進.連 || 0; 近寫 = [];
+  await 載章(章); if (S.進.章 !== 章 || S.進.關 !== 關號) S.進 = { 章, 關: 關號, 步: 0 }; const 關 = 本關(), 步們 = 排步(關); if (!關.首領 && S.進.排 !== 2) { S.進.步 = 舊步[S.進.步] ?? 步們.length; delete S.進.子; } S.進.排 = 2; delete S.進.問; 收旁(); const 名 = 找場景(章, 關號, 關); 收頁(); Object.assign(計, { 人: 0, 題: 0, 對: 0, 寫: 0, 格擋: 0, 補: 0, 自由: 0, 錯字: [], 字: [] }, S.進.計 || {}, { 起時: 畫.時() }); 心 = S.進.心 > 0 ? Math.min(S.進.心, 滿心()) : 滿心(); 魔 = S.進.魔 || 0; 連 = S.進.連 || 0; 近寫 = [];
   if (S.進.步 >= 步們.length && !計.題) S.進 = { 章, 關: 關號, 步: 0 };
   /* 存檔裡的進度要和這一關對得上，對不上就回到還沒完成的那一步 */
   if (關.首領) { const q = S.進.首, 全 = 章字(); if (q) { q.考 = [...new Set(q.考)].filter(c => 全.includes(c)); q.待 = [...new Set(q.待)].filter(c => 全.includes(c) && !q.考.includes(c)); q.待.push(...全.filter(c => !q.考.includes(c) && !q.待.includes(c))); } if (q ? 計.對 < q.考.length : S.進.步 > 5) S.進 = { 章, 關: 關號, 步: 0 }; else if (S.進.步 > 5 && q.待.length) S.進.步 = 5; }
-  else { const q = S.進.聽; if (q && !([...關.字].every(c => q.列.includes(c)) && q.列.length === 關.字.length && Array.isArray(q.錯))) delete S.進.聽; else if (q) { q.錯 = q.錯.filter(c => 關.字.includes(c)); if (!(q.補 >= 0)) q.補 = 0; } if (S.進.步 > 9 && !計.題) { S.進.步 = 9; delete S.進.聽; } if (S.進.步 > 3 && ![...關.字].slice(0, 4).every(c => S.教過.includes(c))) S.進 = { 章, 關: 關號, 步: 0 }; else if (S.進.步 > 5 && ![...關.字].every(c => S.教過.includes(c))) S.進 = { 章, 關: 關號, 步: 5 }; }
+  else { const q = S.進.聽; if (q && !([...關.字].every(c => q.列.includes(c)) && q.列.length === 關.字.length && Array.isArray(q.錯))) delete S.進.聽; else if (q) { q.錯 = q.錯.filter(c => 關.字.includes(c)); if (!(q.補 >= 0)) q.補 = 0; } if (S.進.步 > 7 && (!計.題 || ![...關.字].every(c => S.教過.includes(c)))) { S.進.步 = 7; delete S.進.聽; } }
   S.進.敵 ??= {}; if (!關.首領 && S.進.戰) { const s = 步們[S.進.步]; if (s?.[0] === '戰') S.進.敵[s[1]] ??= { 血: S.進.戰.血 ?? 1, 用: S.進.戰.用 || {}, 次: 0 }; S.進.戰 = null; }   /* 舊版打到一半的存檔 */
   有盾 = !關.首領 && !!S.進.盾; 野 = { 敵: {}, 忙: false }; 野樂 = ''; 畫.玩.忙 = false; 畫.玩.鎖 = null; document.body.classList.remove('寫中');
   const 續 = S.進.步; let E = {}; 顯('#載', 1); $('#載').style.opacity = 1; 載入條(.1); await 載課本(); await 載自由(); await 畫.預載([...[...S.教過, ...關.字].map(c => 具表[c]?.全).filter(Boolean), 場景表[名].牆 || '牆', '地板', '拱門', '吊燈', '書架', '摺摺', '寶箱', '門', ...Object.values(場景表[名].擺 || {}), ...關.戰.map(x => x[0]), ...[...new Set([...S.教過, ...關.字].map(c => 資(c)?.屬).filter(Boolean))].map(a => '效_' + 屬性表[a].模)].filter(x => 模型表[x]), p => 載入條(.1 + p * .8)); await 畫.進場景(名);
@@ -314,11 +318,12 @@ async function 玩關(章, 關號) {
   if (S.進.補寫中) { const c = S.進.補寫中; if (有字(c) && !未校.has(c)) { await 話([['摺摺', `剛才的「${c}」還沒寫好，我們先把它寫完。`]]); let r; const 名 = !資(c) ? 發題(c) : 步們[S.進.步]?.[0] === '終' && S.進.名 && 關.終.字[S.進.名 - 1] === c ? 名題(關, S.進.名 - 1) : {}; do { await 描練(c); r = await 考寫(c, { ...名, 型: '補寫', 後: 補好 }); } while (!r.對); 關板(); } delete S.進.補寫中; 存(); }
   for (; S.進.步 < 步們.length;) {
     const [類, a, b] = 步們[S.進.步]; 測 && (window.墨.步 = 類 + (a ?? ''));
-    if (類 === '開場') await 話(關.開場);
+    if (類 === '開場') { if (關.首領) await 話(關.開場); else 旁話(關.開場); }
     else if (類 === '暖身') {
-      const 課 = S.教過.length ? 課新().filter(c => !關.字.includes(c)).slice(0, 3) : []; const n = Math.min(課.length ? 3 : 5, 可用().length); if (n || 課.length) { await 走('L', '走到藍色光柱，複習咒語'); if (n) { await 話([['摺摺', 亂(['先暖暖手！還記得這幾個咒語嗎？', '考考你，這些字還記得怎麼寫嗎？', '寫幾個學過的字，讓魔杖醒過來！'])]]); for (const c of 選字(n)) { await 寫到對(c); 關板(); 近寫.push(c); } } if (課.length) { await 話([['墨璃教授', '這幾個是國語課本裡的咒語。你在學校學過了，寫給我看看！']]); for (const c of 課) { await 寫到對(c, { 後: () => 收課(c) }); 關板(); 近寫.push(c); } } }
+      /* 走到一半複習以前學的；這一關的生字不在這裡考 */
+      const 課 = 課新().filter(c => !關.字.includes(c)).slice(0, 3), 池 = 可用().filter(c => !關.字.includes(c)), n = Math.min(課.length ? 3 : 5, 池.length);
+      if (n || 課.length) { await 走(a, '走到藍色光柱，複習咒語'); for (const c of n ? 選字(n, [], 池) : []) { await 寫到對(c); 關板(); 近寫.push(c); } for (const c of 課) { await 寫到對(c, { 後: () => 收課(c) }); 關板(); 近寫.push(c); } }
     }
-    else if (類 === '學') { const 組 = [...關.字].slice(a, a + 4); if (S.進.子 === undefined) S.進.子 = 0; if (!畫.去格('L') || a || !S.教過.length || S.進.子 || S.進.關 === 1) await 走(b, '走到藍色光柱，學新咒語'); if (!S.進.子) await 話([['墨璃教授', a ? `還有四個字等著你：${[...組].join('、')}。` : `這裡少了四個字：${[...組].join('、')}。我寫給你看。`]]); while (S.進.子 < 組.length) { const c = 組[S.進.子], 後 = () => { S.進.子++; 存(); }; if (S.教過.includes(c)) { await 寫到對(c, { 後: r => { 險學(c); 後(r); } }); 近寫.push(c); } else await 教(c, S.進.子 + 1, 組.length, 後); } if (S.教過.length >= 4) { S.進.問 ??= { 列: 洗牌(組), n: 0 }; const 問 = S.進.問; await 話([['摺摺', 亂(['字回來了！它們想跟你玩問答。', '考你一下，剛剛的字長什麼樣子？', '咒語會發光了，再確認一次！'])]]); while (問.n < 問.列.length) await 考選(出(問.列[問.n], ['選字', '詞語', '筆畫數', '第幾筆']), '字靈問答', () => { 問.n++; 存(); }); } delete S.進.子; delete S.進.問; }
     else if (類 === '戰') { const w = 關.戰[a]; await 清怪(a, b, w[0]); await 停(.5); }
     else if (類 === '機關') { await 走('G', `紫色光柱：${本章().機關}`); await (機關[本章().機關] ? 機關[本章().機關](關) : 機關表[本章().機關](關, 工具箱())); 畫.移除物('G'); }
     else if (類 === '途中') await 話(關.途中);
@@ -331,7 +336,7 @@ async function 玩關(章, 關號) {
     else if (類 === '收尾') { if (a) await 走('E', '走到大門'); await 話(關.收尾); }
     else if (類 === '預備') { await 話([['摺摺', '進去之前，先確認幾個咒語！']]); const q = 備首(); S.進.子 ??= 0; while (S.進.子 < 6 && q.待.length) { const c = q.待[0]; await 考寫(c, { 後: () => { S.進.子++; 存(); } }); 近寫.push(c); } delete S.進.子; }
     else if (類 === '首領') {
-      const q = 備首(); if (!a) await 走('1', `靠近${關.首領}`); const w = 關.戰[0], 次 = Math.max(Math.ceil(w[1] / 3), Math.round(q.待.length / (3 - a) * .8)); if (a) await 話([關.途中[a - 1] || 關.途中[0], ['摺摺', a === 1 ? '第一層洗掉了！累了就按右上角休息，進度會存好。' : '只剩最後一層！休息一下也沒關係，進度會存好。']], false);
+      const q = 備首(); if (!a) await 走('1', `靠近${關.首領}`); const w = 關.戰[0], 次 = Math.max(Math.ceil(w[1] / 3), Math.round(q.待.length / (3 - a) * .6)); if (a) await 話([關.途中[a - 1] || 關.途中[0], ['摺摺', a === 1 ? '第一層洗掉了！累了就按右上角休息，進度會存好。' : '只剩最後一層！休息一下也沒關係，進度會存好。']], false);
       await 戰鬥(E[0], [w[0], 次, w[2]], { 首領: true, 始: null, 段: `　第 ${a + 1} 層墨` }); 畫.閃光(0xffe6a0, .8); 音.響('倒'); if (a === 2) await 畫.淨化(E[0]); await 停(.4);
     }
     else if (類 === '首領寶') { const q = 備首(); for (const c of 章字()) if (!q.考.includes(c) && !q.待.includes(c)) q.待.push(c); if (q.待.length) { await 話([[關.首領, '我身上還有幾個字沒有亮。幫我寫完，好嗎？']]); while (q.待.length) { const c = q.待[0]; const r = await 寫到對(c); 關板(); if (r.對) 字幕(c, '', '#ffe08a', .7); } } await 開箱(關); }
@@ -361,7 +366,7 @@ export function 開頁(h, 類 = '') { 畫.玩.可動 = false; const e = $('#紙�
 export const 收頁 = () => { 顯('#紙頁', 0); $('#紙頁').innerHTML = ''; };
 const 載入條 = p => { $('#載 .條 i').style.width = p * 100 + '%'; };
 export function 標題() {
-  音.換樂('標題'); 畫.藏杖(true); 畫.送客(); const 新 = !S.教過.length && !S.進.步, 欠字 = 欠(), 完 = S.進.章 > 可玩章, g = 完 ? null : 章們[S.進.章].關[S.進.關 - 1];
+  收旁(); 音.換樂('標題'); 畫.藏杖(true); 畫.送客(); const 新 = !S.教過.length && !S.進.步, 欠字 = 欠(), 完 = S.進.章 > 可玩章, g = 完 ? null : 章們[S.進.章].關[S.進.關 - 1];
   const e = 開頁(`<div class="題名"><h1>墨光學院</h1><p>寫出筆順正確的字，字就會變成魔法。</p>${完 ? `<p>${可玩章 >= 總章 ? '全部章節都完成了！每天到練習室複習，字才會記得牢。' : '目前的章節都完成了，下一章準備中。'}</p>` : `<button class="主" id="玩">${新 ? '開始冒險' : `${S.主 ? '繼續重玩' : '繼續'}：第 ${S.進.章} 章　${g.名}`}</button>`}${S.主 ? '<button id="主線">結束重玩，回到主線</button>' : ''}${欠字.length ? `<button id="欠">今天還有 ${欠字.length} 個字要再寫一次</button>` : ''}<button id="章">選擇關卡</button><button id="練">練習室</button><button id="家">家長專區</button></div>`, '標題'); const f = (s, g2) => { const b = e.querySelector(s); if (b) b.onclick = () => { 音.解鎖(); 音.響('鈕'); g2(); }; };
   f('#玩', () => { 畫.藏杖(false); 玩關(S.進.章, S.進.關); }); f('#主線', () => { S.進 = S.主; delete S.主; 存(); 標題(); }); f('#欠', () => 練這些(洗牌(欠字).slice(0, 10))); f('#章', 選關); f('#練', () => 練習頁()); f('#家', () => 家長頁());
 }

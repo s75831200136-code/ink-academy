@@ -1,17 +1,17 @@
 /* 自由寫字：想寫什麼國字就寫什麼。認字、判斷筆順、沒學過的字要變成什麼魔法。 */
-import { 認字, 載索引, 索引字, 預備 } from './認字.js?v=20270102083048';
-import { 寫字判定, 帶名, 長, 等分, 缺段, 可點 } from './筆順.js?v=20270102083048';
-import { 字魔法 } from './字魔法.js?v=20270102083048';
-import { 取字, 有字, 載字 } from './字.js?v=20270102083048';
+import { 認字, 載索引, 索引字, 預備 } from './認字.js?v=20270102090114';
+import { 寫字判定, 帶名, 長, 等分, 缺段, 可點 } from './筆順.js?v=20270102090114';
+import { 字魔法 } from './字魔法.js?v=20270102090114';
+import { 取字, 有字, 載字 } from './字.js?v=20270102090114';
 let 候選 = [], 擴 = {}; const 表 = {};
 export const 可自由 = () => 候選.length > 0;
 /* 載入認字索引、讀音、各章的招式（還沒玩到的章也能先用）。失敗就回到只用咒語卡 */
 export async function 載自由() {
   if (候選.length) return true;
   try {
-    擴 = await fetch('./資料/擴充音.json?v=20270102083048').then(r => r.json()).catch(() => ({}));
-    await Promise.all(Array.from({ length: 10 }, async (_, i) => { const d = (await import(`./資料/第${String(i + 1).padStart(2, '0')}章.js?v=20270102083048`)).default; for (const l of d.字.trim().split('\n')) { const [字, 音, 詞, 句, 屬, 形, 招, 述] = l.split('|'); 表[字] = { 字, 音, 詞: 詞.split(','), 句, 屬, 形, 招, 述 }; } }));
-    候選 = await 載索引('./資料/認字索引.json?v=20270102083048'); let i = 0; const 慢慢備 = () => { 預備(候選.slice(i, i += 60)); if (i < 候選.length) setTimeout(慢慢備, 30); }; 慢慢備(); return true;
+    擴 = await fetch('./資料/擴充音.json?v=20270102090114').then(r => r.json()).catch(() => ({}));
+    await Promise.all(Array.from({ length: 10 }, async (_, i) => { const d = (await import(`./資料/第${String(i + 1).padStart(2, '0')}章.js?v=20270102090114`)).default; for (const l of d.字.trim().split('\n')) { const [字, 音, 詞, 句, 屬, 形, 招, 述] = l.split('|'); 表[字] = { 字, 音, 詞: 詞.split(','), 句, 屬, 形, 招, 述 }; } }));
+    候選 = await 載索引('./資料/認字索引.json?v=20270102090114'); let i = 0; const 慢慢備 = () => { 預備(候選.slice(i, i += 60)); if (i < 候選.length) setTimeout(慢慢備, 30); }; 慢慢備(); return true;
   } catch (e) { console.warn('認字資料載入失敗，改用咒語卡', e); 候選 = []; return false; }
 }
 /* 國字編碼照部首排，用範圍就知道部首 → 屬性 */
