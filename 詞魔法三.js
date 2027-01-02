@@ -1,6 +1,6 @@
 /* 兩字詞第 2 批。沿用詞語舞台的合字、合批、命中、祝福及回收。 */
-import {演出,心形} from './詞魔法二.js?v=20270102163754';
-import {詞用途} from './自由.js?v=20270102163754';
+import {演出,心形} from './詞魔法二.js?v=20270102171230';
+import {詞用途} from './自由.js?v=20270102171230';
 export const 詞魔法三={},詞名三={};
 const {sin,cos,abs,min,max,sqrt,PI:π}=Math,τ=2*π,雙=[-1,1],半=π/2;
 const 金=0xffbf28,米=0xffe499,白=0xfff5da,雪=0xe7fbff,銀=0xabc6de,灰=0x546987,黑=0x1a1832,靛=0x282857,

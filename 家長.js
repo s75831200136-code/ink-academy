@@ -1,9 +1,9 @@
 /* 家長專區（報告、考試設定、匯入生字、備份）與練習室 */
-import { $, S, 存, 今天, 開頁, 標題, 章們, 範圍字, 載課本, 待選音, 課待, 資, 可用, 設練, 考寫, 寫到對, 教, 套設定, 收頁 } from './遊戲.js?v=20270102163754';
-import { 報告, 挑題 } from './複習.js?v=20270102163754';
-import { 有字, 載字, 載擴充表, 未校 } from './字.js?v=20270102163754';
-import { 匯出, 匯入, 淨詞 } from './存檔.js?v=20270102163754';
-import * as 畫 from './畫面3D.js?v=20270102163754';
+import { $, S, 存, 今天, 開頁, 標題, 章們, 範圍字, 載課本, 待選音, 課待, 資, 可用, 設練, 考寫, 寫到對, 教, 套設定, 收頁 } from './遊戲.js?v=20270102171230';
+import { 報告, 挑題 } from './複習.js?v=20270102171230';
+import { 有字, 載字, 載擴充表, 未校 } from './字.js?v=20270102171230';
+import { 匯出, 匯入, 淨詞, 存穩 } from './存檔.js?v=20270102171230';
+import * as 畫 from './畫面3D.js?v=20270102171230';
 const 逃 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const 全單元 = () => [...S.家長.單元.map(u => ({ 名: u.名, 鍵: '課:' + u.名, 字: u.字.map(x => x.字), 課: 1 })), ...Object.values(章們).flatMap(d => d.關.filter(g => g.字).map((g, i) => ({ 名: `第 ${d.章} 章 ${g.名}`, 鍵: `${d.章}-${i + 1}`, 字: [...g.字] })))];
 /* 一行一課：「第1課：王 新 衣」或「第1課：王（國王）行（ㄒㄧㄥˊ、行走）」；括號裡可以寫詞或注音 */
@@ -36,7 +36,7 @@ export function 家長頁() {
     存(); await 載課本(); 家長頁(); const 待 = 待選音().length; $('#果').textContent = `匯入完成：${課} 課、${進.size} 個不同的字。` + (待 ? `有 ${待} 個字要請您選讀音（在上面）。` : '') + (全.some(c => 未校.has(c)) ? `這些字的筆順資料還在核對，先暫停練習：${全.filter(c => 未校.has(c)).join('、')}。` : '') + (缺.length ? `這些字還沒有筆順資料，沒有匯入：${缺.join('、')}` : ''); $('#果').scrollIntoView({ block: 'center' });
   };
   if (q('#刪')) q('#刪').onclick = () => { if (!confirm('要刪除匯入的生字清單嗎？練習紀錄會保留。')) return; P.單元 = []; P.選音 = {}; P.範圍 = P.範圍.filter(k => !k.startsWith('課:')); 存(); 家長頁(); };
-  q('#出').onclick = () => { q('#碼').value = 匯出(S); q('#碼').select(); navigator.clipboard?.writeText(q('#碼').value).catch(() => { }); }; q('#還').onclick = () => { const d = 匯入(q('#碼').value); if (!d) return alert('這不是正確的備份碼。'); if (!confirm('會用備份碼的進度取代現在的進度，確定嗎？')) return; const n = S.序; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, d, { 序: Math.max(n, d.序) + 1 }); 存(); setTimeout(() => location.reload(), 300); };
+  q('#出').onclick = () => { q('#碼').value = 匯出(S); q('#碼').select(); navigator.clipboard?.writeText(q('#碼').value).catch(() => { }); }; q('#還').onclick = () => { const d = 匯入(q('#碼').value); if (!d) return alert('這不是正確的備份碼。'); if (!confirm('會用備份碼的進度取代現在的進度，確定嗎？')) return; const n = S.序; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, d, { 序: Math.max(n, d.序) + 1 }); 存穩(S).then(好 => 好 ? setTimeout(() => location.reload(), 60) : alert('還沒存好，可能是空間滿了。備份碼先留著，清出空間後再按一次。')); };
 }
 export function 練習頁() {
   const 單元 = 全單元(), 態 = c => { const x = S.R.字[c]; return !x ? '' : x.learned ? '會' : x.step === 0 ? '錯' : ''; }, e = 開頁(`<div class="板"><div class="頂列"><h2>練習室</h2><button id="回">回到標題</button></div><p>點一個字就能練習。綠色＝學會了，紅色＝剛寫錯，還要再練。</p><button class="主" id="十">幫我挑 10 個字</button>${單元.map(u => { const 開 = u.字.filter(c => 有字(c) && (u.課 ? !課待(c) : true) && 資(c) && (u.課 || S.教過.includes(c))); return 開.length ? `<h3>${逃(u.名)}</h3><div class="字磚">${開.map(c => `<button data-c="${c}" ${u.課 ? 'data-l' : ''} class="${態(c)}">${c}</button>`).join('')}</div>` : ''; }).join('')}</div>`);

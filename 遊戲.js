@@ -1,22 +1,22 @@
 /* 墨光學院：流程、戰鬥、教學、介面。畫面在 畫面3D.js，題目在 題目.js，排程在 複習.js */
-import { 合音 } from './詞表.js?v=20270102163754';
-import * as 畫 from './畫面3D.js?v=20270102163754';
-import * as 音 from './音效.js?v=20270102163754';
-import { 場景表, 學院, 模型表, 屬性表, 具表, 找場景 } from './世界.js?v=20270102163754';
-import { 機關表 } from './機關.js?v=20270102163754';
-import { 過期時, 讀檔, 存檔, 新檔, 探索進度, 對應步, 存小, 讀小 } from './存檔.js?v=20270102163754';
-import { 日, 加日, 記錄, 挑題, 首領題, 洗牌, 升鑑 } from './複習.js?v=20270102163754';
-import { 載字, 載擴充表, 有字, 取字, 字圖, 注音, 未校 } from './字.js?v=20270102163754';
-import { 填 } from './題目.js?v=20270102163754';
-import { 圖鑑頁, 階名 } from './圖鑑.js?v=20270102163754';
-import { 查合, 可接 } from './組合.js?v=20270102163754';
-import { 寫字板 } from './寫字板.js?v=20270102163754';
-import { 筆名 } from './筆順.js?v=20270102163754';
-import { 課本版, 課本單元 } from './資料/課本.js?v=20270102163754';
-import { 字魔法 } from './字魔法.js?v=20270102163754';
-import { 詞名 } from './詞魔法.js?v=20270102163754';
-import { 載自由, 可自由, 自由資, 認, 評, 用途, 食用, 食材, 食詞, 詞用途, 異圖, 有詞表, 是詞, 接詞, 接音 } from './自由.js?v=20270102163754';
-import { 家長頁, 練習頁, 練這些 } from './家長.js?v=20270102163754';
+import { 合音 } from './詞表.js?v=20270102171230';
+import * as 畫 from './畫面3D.js?v=20270102171230';
+import * as 音 from './音效.js?v=20270102171230';
+import { 場景表, 學院, 模型表, 屬性表, 具表, 找場景 } from './世界.js?v=20270102171230';
+import { 機關表 } from './機關.js?v=20270102171230';
+import { 過期時, 存穩, 讀檔, 存檔, 新檔, 探索進度, 對應步, 存小, 讀小 } from './存檔.js?v=20270102171230';
+import { 日, 加日, 記錄, 挑題, 首領題, 洗牌, 升鑑 } from './複習.js?v=20270102171230';
+import { 載字, 載擴充表, 有字, 取字, 字圖, 注音, 未校 } from './字.js?v=20270102171230';
+import { 填 } from './題目.js?v=20270102171230';
+import { 圖鑑頁, 階名 } from './圖鑑.js?v=20270102171230';
+import { 查合, 可接 } from './組合.js?v=20270102171230';
+import { 寫字板 } from './寫字板.js?v=20270102171230';
+import { 筆名 } from './筆順.js?v=20270102171230';
+import { 課本版, 課本單元 } from './資料/課本.js?v=20270102171230';
+import { 字魔法 } from './字魔法.js?v=20270102171230';
+import { 詞名 } from './詞魔法.js?v=20270102171230';
+import { 載自由, 可自由, 自由資, 認, 評, 用途, 食用, 食材, 食詞, 詞用途, 異圖, 有詞表, 是詞, 接詞, 接音 } from './自由.js?v=20270102171230';
+import { 家長頁, 練習頁, 練這些 } from './家長.js?v=20270102171230';
 
 const 參 = new URLSearchParams(location.search), 測 = 參.has('test'), 自動 = 測 && 參.has('auto');
 const 正式章 = 1; /* 上線到第幾章 */ export const 可玩章 = 測 && +參.get('open') || 正式章, 總章 = 10;
@@ -29,7 +29,7 @@ addEventListener('error', () => 計.例外++); addEventListener('unhandledreject
 
 /* ---------- 章節資料 ---------- */
 export const 章們 = {}; const 字表 = {}; let 擴 = {};
-export async function 載章(n) { if (章們[n]) return 章們[n]; const d = (await import(`./資料/第${String(n).padStart(2, '0')}章.js?v=20270102163754`)).default; d.表 = d.字.trim().split('\n').map(l => { const [字, 音2, 詞, 句, 屬, 形, 招, 述] = l.split('|'); return 字表[字] = { 字, 音: 音2, 詞: 詞.split(','), 句, 屬, 形, 招, 述, 章: n }; }); return 章們[n] = d; }
+export async function 載章(n) { if (章們[n]) return 章們[n]; const d = (await import(`./資料/第${String(n).padStart(2, '0')}章.js?v=20270102171230`)).default; d.表 = d.字.trim().split('\n').map(l => { const [字, 音2, 詞, 句, 屬, 形, 招, 述] = l.split('|'); return 字表[字] = { 字, 音: 音2, 詞: 詞.split(','), 句, 屬, 形, 招, 述, 章: n }; }); return 章們[n] = d; }
 let 練 = false; const 屬列 = Object.keys(屬性表), 形列 = ['射', '升', '落', '環', '波', '召', '盾'];
 /* 專屬魔法的屬性、招名（內建字沿用各章寫好的） */
 const 專 = c => { const m = 字魔法[c], o = {}; if (m) for (const k of ['屬', '形', '招', '述']) if (m[k]) o[k] = m[k]; return o; };
@@ -52,7 +52,7 @@ const 冒險學 = c => { const b = 字表[c]; if (!b) return false; const g = �
 const 險學 = c => { S.險 ??= []; if (!S.險.includes(c)) S.險.push(c); };
 const 可出題 = c => 有字(c) && 資(c) && (!字表[c] || (課字們(c).length && 定音(c) === 字表[c].音) || 冒險學(c));
 export const 可用 = () => S.教過.filter(可出題);
-export async function 載課本() { const c = [...new Set([...S.家長.單元.flatMap(u => u.字.map(x => x.字)), ...S.教過.filter(x => !字表[x]), ...Object.keys(S.發).filter(x => S.發[x]?.錯), ...(S.進.補寫中 ? [S.進.補寫中] : []), ...(S.進.戰?.待 || []).map(x => x.字), ...[S.進.前?.字, ...Object.values(S.進.碑 || {}).flatMap(w => [...w]), ...(S.進.大招?.詞 || S.進.大備?.詞 || '')].filter(x => /^\p{Script=Han}$/u.test(x))])]; if (!c.length) return; await 載字(c); if (!Object.keys(擴).length) 擴 = await fetch('./資料/擴充音.json?v=20270102163754').then(r => r.ok ? r.json() : {}).catch(() => ({})); }
+export async function 載課本() { const c = [...new Set([...S.家長.單元.flatMap(u => u.字.map(x => x.字)), ...S.教過.filter(x => !字表[x]), ...Object.keys(S.發).filter(x => S.發[x]?.錯), ...(S.進.補寫中 ? [S.進.補寫中] : []), ...(S.進.戰?.待 || []).map(x => x.字), ...[S.進.前?.字, ...Object.values(S.進.碑 || {}).flatMap(w => [...w]), ...(S.進.大招?.詞 || S.進.大備?.詞 || '')].filter(x => /^\p{Script=Han}$/u.test(x))])]; if (!c.length) return; await 載字(c); if (!Object.keys(擴).length) 擴 = await fetch('./資料/擴充音.json?v=20270102171230').then(r => r.ok ? r.json() : {}).catch(() => ({})); }
 /* 考試範圍的字（家長勾的單元；沒勾＝全部教過的） */
 export const 範圍字 = () => { const o = []; for (const k of S.家長.範圍) { if (k.startsWith('課:')) { const u = S.家長.單元.find(x => x.名 === k.slice(2)); if (u) o.push(...u.字.map(x => x.字).filter(c => !課待(c))); } else { const [a, b] = k.split('-').map(Number); if (章們[a]?.關[b - 1]) o.push(...章們[a].關[b - 1].字); } } return [...new Set(o)].filter(c => 有字(c) && 資(c)); };
 /* 課本裡還沒在遊戲寫過的字（學校教過了，直接考；寫錯才教） */
@@ -784,7 +784,8 @@ function 選關() {
   const e = 開頁(`<div class="板"><div class="頂列"><h2>選擇關卡</h2><button id="回">回到標題</button></div>${Object.values(章們).map(d => `<h3>第 ${d.章} 章　${d.名}</h3><div class="關列">${d.關.map((g, i) => { const k = `${d.章}-${i + 1}`, 過 = S.過[k], 今 = 線.章 === d.章 && 線.關 === i + 1, 可 = 過 || 今; return `<button data-k="${k}" class="${今 ? '今' : ''}" ${可 ? '' : 'disabled'}>${i + 1}　${g.名}<small>${過 ? '★'.repeat(過.星) + '☆'.repeat(3 - 過.星) : 今 ? '進行到這裡' : '還沒開放'}　${g.字 ? [...g.字].join(' ') : '首領總複習'}</small></button>`; }).join('')}</div>`).join('')}<p>重玩舊關卡不會影響進度，練習紀錄照樣會算。</p></div>`); e.querySelector('#回').onclick = 標題;
   e.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const [c, n] = b.dataset.k.split('-').map(Number), 主 = { ...線 }; 畫.藏杖(false); if (線.章 === c && 線.關 === n) { if (S.主) { S.進 = S.主; delete S.主; } return 玩關(c, n); } if (S.主 && S.進.章 === c && S.進.關 === n) return 玩關(c, n); S.主 = 主; S.進 = { 章: c, 關: n, 步: 0 }; 玩關(c, n); });
 }
-async function 暫停() { 音.響('鈕'); if (野?.換區 || !$('#紙頁').hidden) return; const 動 = 畫.玩.可動; 畫.玩.可動 = false; 畫.凍結(true); 音.靜(); const 顯著 = ['#標的', '#搖', '#寫鈕', '#圖小'].filter(s => !$(s).hidden); const o = S.設定, e = 開頁(`<div class="板" style="max-width:560px"><h2>休息一下</h2><p>進度已經存好了。</p><p>${[['樂', '音樂'], ['聲', '音效'], ['念', '朗讀'], ['左手', '左手寫字']].map(([k, t]) => `<label><input type="checkbox" data-k="${k}" ${o[k] ? 'checked' : ''}>${t}</label>`).join('')}</p><div class="鈕列"><button id="回">存檔，回到標題</button><button class="主" id="續">繼續</button></div></div>`); e.querySelectorAll('input').forEach(i => i.onchange = () => { o[i.dataset.k] = i.checked; 套設定(); 存(); }); e.querySelector('#續').onclick = () => { 收頁(); 畫.凍結(false); 顯('#頂', 1); 顯著.forEach(s => 顯(s, 1)); 畫.玩.可動 = 動; }; e.querySelector('#回').onclick = () => { S.進.魔 = 魔; 存(); setTimeout(() => location.reload(), 120); }; }
+async function 暫停() { 音.響('鈕'); if (野?.換區 || !$('#紙頁').hidden) return; const 動 = 畫.玩.可動; 畫.玩.可動 = false; 畫.凍結(true); 音.靜(); const 顯著 = ['#標的', '#搖', '#寫鈕', '#圖小'].filter(s => !$(s).hidden); const o = S.設定, e = 開頁(`<div class="板" style="max-width:560px"><h2>休息一下</h2><p id="存況" role="status">正在存進度…</p><p>${[['樂', '音樂'], ['聲', '音效'], ['念', '朗讀'], ['左手', '左手寫字']].map(([k, t]) => `<label><input type="checkbox" data-k="${k}" ${o[k] ? 'checked' : ''}>${t}</label>`).join('')}</p><div class="鈕列"><button id="回">存檔，回到標題</button><button class="主" id="續">繼續</button></div></div>`); e.querySelectorAll('input').forEach(i => i.onchange = () => { o[i.dataset.k] = i.checked; 套設定(); 存(); }); e.querySelector('#續').onclick = () => { 收頁(); 畫.凍結(false); 顯('#頂', 1); 顯著.forEach(s => 顯(s, 1)); 畫.玩.可動 = 動; }; const 況 = async () => { S.進.魔 = 魔; const 好 = await 存穩(S), p = e.querySelector('#存況'); if (p) p.textContent = 好 ? '進度已經存好了。' : '進度還沒存好，可能是這台裝置的空間滿了。先不要關掉，清出空間後再按一次「存檔」。'; return 好; }; 況();
+  e.querySelector('#回').onclick = async () => { const b = e.querySelector('#回'); b.disabled = true; if (await 況()) setTimeout(() => location.reload(), 60); else b.disabled = false; }; }
 export function 套設定() { try { 音.設音(S.設定); } catch { } document.body.classList.toggle('左手', !!S.設定.左手); }
 
 /* ---------- 開機 ---------- */

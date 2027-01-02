@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './three/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './three/jsm/libs/meshopt_decoder.module.js';
-import { 學院, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102163754';
-import { 字魔法 } from './字魔法.js?v=20270102163754';
-import { 詞演 } from './詞魔法.js?v=20270102163754';
-import { 建氣勢 } from './氣勢.js?v=20270102163754';
+import { 學院, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102171230';
+import { 字魔法 } from './字魔法.js?v=20270102171230';
+import { 詞演 } from './詞魔法.js?v=20270102171230';
+import { 建氣勢 } from './氣勢.js?v=20270102171230';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), 格 = 5, 眼 = 1.65, 夾 = (v, a, b) => Math.max(a, Math.min(b, v)), 隨 = (a, b) => a + Math.random() * (b - a);
 const 緩 = t => t * t * (3 - 2 * t), 衝出 = t => 1 - Math.pow(1 - t, 3);
@@ -24,7 +24,7 @@ function 跑補(dt) { const a = 補; 補 = []; for (const k of a) { k.t += dt; c
 async function 載(名) {
   if (倉[名]) return 倉[名];
   return 倉[名] = (async () => {
-    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102163754', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
+    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102171230', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
     內.add(g); 內.rotation.set(設.rx || 0, (設.yaw || 0) * Math.PI / 180, 設.rz || 0); 內.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(內), s = b.getSize(V()), k = 設.寬 ? 設.寬 / s.x : (設.高 || 1) / s.y, c = b.getCenter(V());
     內.scale.multiplyScalar(k); 內.position.set(-c.x * k, 設.中 ? -c.y * k : -b.min.y * k, -c.z * k); o.add(內);

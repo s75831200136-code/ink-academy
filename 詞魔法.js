@@ -1,6 +1,6 @@
 /* 兩字詞的視覺演出。命中之後的傷害與自身效益由遊戲判定。 */
-import { 演出, 心形 } from './詞魔法二.js?v=20270102163754';
-import { 詞魔法三, 詞名三 } from './詞魔法三.js?v=20270102163754';
+import { 演出, 心形 } from './詞魔法二.js?v=20270102171230';
+import { 詞魔法三, 詞名三 } from './詞魔法三.js?v=20270102171230';
 export const 詞名={...詞名三},詞魔法={...詞魔法三};
 export function 詞演(詞){
   if(typeof 詞!=='string'||詞.length!==2||!/^\p{Script=Han}{2}$/u.test(詞))return;
