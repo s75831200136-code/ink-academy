@@ -1,7 +1,8 @@
 /* 各章的新玩法。c＝遊戲.js 給的工具：{S, 資, 話, 示, 考寫, 鎖, 選字, 記, 停, 音, 畫, 字幕, 自動, 人, 開板, 關板, 等補, 大招詞, 施, 近, 說明} */
-import { 洗牌 } from './複習.js?v=20270102203024';
-import { 筆數提示 } from './筆順.js?v=20270102203024';
-import { 取字, 字圖, 注音 } from './字.js?v=20270102203024';
+import { 洗牌 } from './複習.js?v=20270103002138';
+import { 筆數提示 } from './筆順.js?v=20270103002138';
+import { 取字, 字圖, 注音 } from './字.js?v=20270103002138';
+import { 減字 } from './詞表.js?v=20270103002138';
 const 白 = '#f4ecd8', 灰 = 'rgba(255,255,255,.14)', 橙 = '#ffb13d', 抽 = a => a[Math.floor(Math.random() * a.length)];
 /* 把字從筆順中間切成兩半（左右或上下不重疊的地方）→ {k, 向} */
 /* 部件交叉、照縫隙切會切歪的，直接指定前幾筆是一塊 */
@@ -15,11 +16,11 @@ const 新字 = (關, c) => 洗牌([...關.字].filter(x => c.資(x)));
 /* 題目先記下來、寫完一題記一題：中途離開，回來接著同一題 */
 const 收 = async (關, c, n = 1) => { const o = c.單('收'); if (!o.列.length) { o.列 = 新字(關, c).slice(0, n); c.存(); } for (let i = o.n; i < o.列.length; i++) { const x = o.列[i]; await c.施(x, await c.考寫(x, { 後: () => o.n = i + 1 })); } };
 const 圖 = (x, f) => `<span class="題圖小">${字圖(x, f, 60)}</span>`;
-const 少一筆 = x => { const k = Math.floor(Math.random() * 取字(x).m.length); return 圖(x, i => i === k ? null : 白) + '少了一筆，寫出完整的字。'; };
+const 少一筆 = (x, 說明 = '少了一筆，寫出完整的字。') => { const 全 = 取字(x).m.map((_, i) => i), 好 = 全.filter(i => !減字[x]?.includes(i + 1)), 選 = 好.length ? 好 : 全, k = 選[Math.floor(Math.random() * 選.length)];   /* 少了就變成別的字的那一筆不挖（白→日） */ return 圖(x, i => i === k ? null : 白) + 說明; };
 
 export const 機關表 = {
   async 部件(關, c) { await c.示(); await c.鎖('拼字書架', 3, x => 切(x), x => 圖(x, i => i < 切(x).k ? 白 : null) + '掉了一塊，從第一筆開始寫出完整的字。'); await 收(關, c); },
-  async 形近(關, c) { await c.示(); await c.鎖('揪出冒充花', 3, x => 取字(x).m.length > 4, 少一筆); await 收(關, c); },
+  async 形近(關, c) { await c.示(); await c.鎖('揪出冒充花', 3, x => 取字(x).m.length > 4, x => 少一筆(x, '圖裡少了一筆。請從第一筆寫完整個字。')); await 收(關, c); },
   async 筆畫數(關, c) { await c.示(); await c.鎖('潮汐水門', 3, x => 取字(x).m.length > 5, x => `一共 ${取字(x).m.length} 筆${筆數提示(取字(x).m).replace(/^/, '，').replace(/^，$/, '')}，邊寫邊數。`); await 收(關, c); },
   /* 飛行：只看得到起點和終點的雲環，要自己飛出正確的筆畫 */
   async 飛行(關, c) { await c.示(); const o = c.單('飛'); if (!o.列.length) { o.列 = 新字(關, c).slice(0, 3); c.存(); } const 組 = o.列; for (let i = o.n; i < 組.length; i++) { const q = c.資(組[i]); const r = await c.考寫(組[i], { 型: '飛行', 模: '環', 後: () => o.n = i + 1, 題: `<b style="color:var(--金)">雲環航線 ${i + 1}／${組.length}</b>　${組[i]}　${注音(q.音)}　每個環都是一筆的起點，先飛哪一個？` }); await c.施(組[i], r); } },

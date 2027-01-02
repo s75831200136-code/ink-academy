@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './three/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './three/jsm/libs/meshopt_decoder.module.js';
-import { 章圖, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102203024';
-import { 字魔法 } from './字魔法.js?v=20270102203024';
-import { 詞演 } from './詞魔法.js?v=20270102203024';
-import { 建氣勢 } from './氣勢.js?v=20270102203024';
+import { 章圖, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270103002138';
+import { 字魔法 } from './字魔法.js?v=20270103002138';
+import { 詞演 } from './詞魔法.js?v=20270103002138';
+import { 建氣勢 } from './氣勢.js?v=20270103002138';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), 格 = 5, 眼 = 1.65, 夾 = (v, a, b) => Math.max(a, Math.min(b, v)), 隨 = (a, b) => a + Math.random() * (b - a);
 const 緩 = t => t * t * (3 - 2 * t), 衝出 = t => 1 - Math.pow(1 - t, 3);
@@ -24,7 +24,7 @@ function 跑補(dt) { const a = 補; 補 = []; for (const k of a) { k.t += dt; c
 async function 載(名) {
   if (倉[名]) return 倉[名];
   return 倉[名] = (async () => {
-    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102203024', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
+    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270103002138', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
     內.add(g); 內.rotation.set(設.rx || 0, (設.yaw || 0) * Math.PI / 180, 設.rz || 0); 內.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(內), s = b.getSize(V()), k = 設.寬 ? 設.寬 / s.x : (設.高 || 1) / s.y, c = b.getCenter(V());
     內.scale.multiplyScalar(k); 內.position.set(-c.x * k, 設.中 ? -c.y * k : -b.min.y * k, -c.z * k); o.add(內);
@@ -58,9 +58,9 @@ function 裁(w) {
     const { 全, 位, 型 } = I.userData, A = I.instanceMatrix.array, 近 = [];
     /* 大招與組合技會同時放出多個模型，把遠景面數留給這些特效。 */
     const 配額 = 魔法 ? { 吊燈: 2, 拱門: 2, 書架: 1, 地板: 24 } : { 吊燈: 5, 拱門: 3, 書架: 3, 地板: 44 };
-    const 館 = w.設.牆 === '書牆';
-    if (館) Object.assign(配額, 魔法 ? { 吊燈: 1, 拱門: 1, 地板: 20 } : { 吊燈: 3, 拱門: 2, 地板: 36 });
-    const 上限 = 型 === (w.設.牆 || '牆') ? (館 ? 魔法 ? 9 : 18 : 魔法 ? 13 : 24) : 配額[型] || 位.length;
+    const 館 = w.設.牆 === '書牆', 溫室 = w.設.溫室;
+    if (館 || 溫室) Object.assign(配額, 魔法 ? { 吊燈: 1, 拱門: 1, 地板: 20 } : { 吊燈: 3, 拱門: 2, 地板: 36 });
+    const 上限 = 型 === (w.設.牆 || '牆') ? (魔法 ? 溫室 ? 6 : 館 ? 9 : 13 : 溫室 ? 13 : 館 ? 18 : 24) : 配額[型] || 位.length;
     for (let i = 0; i < 位.length; i++) {
       const dx = 位[i][0] - 玩.x, dz = 位[i][2] - 玩.z, d = Math.hypot(dx, dz);
       if (d > 9 && (d > 96 || (dx * fx + dz * fz + 7) / Math.hypot(dx + fx * 7, dz + fz * 7) < 半 || (d > 14 && 位[i][1] < 2 && 遮(w, dx, dz, d)))) continue;
@@ -189,12 +189,392 @@ function 門景(c, w, h, 名, 色調) {
   c.fillStyle = 地; c.fillRect(0, h * .73, w, h * .27); c.strokeStyle = '#302d448c'; c.lineWidth = 3;
   for (let i = -5; i <= 5; i++) { c.beginPath(); c.moveTo(w / 2, h * .71); c.lineTo(w * (.5 + i * .25), h); c.stroke(); }
 }
+/* 月光溫室。玻璃後面是有遠近層次的林影，近處仍用原來的玻璃牆模型。 */
+function 月窗(c, w, h, 設) {
+  const 色 = n => '#' + new THREE.Color(n).getHexString(), 天 = c.createLinearGradient(0,0,0,h);
+  天.addColorStop(0,色(設.天頂)); 天.addColorStop(.54,色(設.天邊)); 天.addColorStop(1,'#0b3037');
+  c.fillStyle=天; c.fillRect(0,0,w,h);
+  for (let j=0;j<3;j++) {
+    c.fillStyle=['#0e264936','#12445975','#062831c0'][j];
+    for(let i=0;i<21;i++) {
+      const x=i*w/20, y=h*(.66+j*.095-.11*Math.cos(i*21+j*12));
+      c.beginPath();c.moveTo(x-56,h);
+      for(let a=1;a<=6;a++)c.lineTo(x-9*a,y+16*a);
+      c.lineTo(x,y-58);c.lineTo(x+34,y+62);c.lineTo(x+65,h);c.fill();
+    }
+  }
+  for(let i=0;i<150;i++){
+    c.fillStyle=i%3?'#ffffff8c':'#fffdbc';c.beginPath();c.arc(i*197%w,i*83%h,.7+i%4*.48,0,Math.PI*2);c.fill();
+  }
+  for (const d of [-1,1]) {
+    c.strokeStyle='#ffffff12';c.lineWidth=24;c.beginPath();c.moveTo(w/2+d*115,0);c.lineTo(w/2+d*115-220,h);c.stroke();
+    for(let j=-3;j<=6;j++){
+      c.beginPath();c.moveTo(w/2+j*164,0);c.lineTo(w/2+j*164+d*h*.62,h);
+      c.strokeStyle='#2434449e';c.lineWidth=6;c.stroke(); c.strokeStyle='#e8ffd69c';c.lineWidth=1.5;c.stroke();
+    }
+  }
+  for(let i=0;i<=4;i++){
+    c.fillStyle='#132d37';c.fillRect(i*w/4-6,0,12,h);c.fillStyle='#a29c76';c.fillRect(i*w/4-1,0,2,h);
+  }
+}
+/* 把一整組花葉併進一個網格。中脈抬高，兩側有明暗差，花瓣可向上曲起。 */
+function 花葉(g) {
+  const 點=[], 顏=[], 花瓣=[], 色=new THREE.Color();
+  const 加=(x,y,z,深)=>{點.push(x,y,z); 顏.push(色.r*深,色.g*深,色.b*深);};
+  const 葉=(x,y,z,角,長,高,寬,顏色,彎=.1) => {
+    色.set(顏色);
+    const a=Math.cos(角), b=Math.sin(角), u=a*長, v=b*長;
+    const 放=(t,s,亮)=>加(x+u*t-b*s*寬,y+高*t+彎*Math.sin(t*Math.PI)-Math.abs(s)*寬*.24,z+v*t+a*s*寬,亮);
+    for (const s of [-1,1]) {
+      const 亮=s>0?1:.72;
+      if(長<.4){
+        放(0,0,.25); 放(.52,s,亮); 放(.5,0,1.2);
+        放(.5,0,1.2); 放(.52,s,亮); 放(1,0,1.12);
+      }else{
+        /* 長葉向外彎，較大的花瓣邊緣更圓。 */
+        const 瓣=寬>.19, t=瓣?.72:.4, u=瓣?.92:.78;
+        放(0,0,.14);放(t,s,.76*亮);放(t,0,1.07);
+        放(t,0,1.07);放(t,s,.76*亮);放(u,s*.64,.92*亮);
+        放(t,0,1.07);放(u,s*.64,.92*亮);放(1,0,1.16);
+      }
+    }
+  };
+  const 開花=(x,y,z,r,n,花色,高=.35) => {
+    const 始=點.length/3;
+    for(let i=0;i<n;i++) 葉(x,y,z,Math.PI*2*i/n,r,r*高,r*Math.min(.43,2.8/n),花色,r*.15);
+    花瓣.push([始,點.length/3]);
+    for(let i=0;i<5;i++) 葉(x,y+r*.1,z,i*1.257,.28*r,.3*r,.15*r,0xffcb4d,.05*r);
+  };
+  const 完=()=>{
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(點,3));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(顏,3));
+    const o=自建面(g,geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
+    o.userData.花瓣=花瓣;return o;
+  };
+  return {葉,開花,完};
+}
+function 建溫室(w, 牆, 遠, 外, 高) {
+  const {g,設,名}=w, 王=設.王座, 圃=名==='彩色花圃', 冬=名==='四季迴廊', 菜=名==='月光菜園', 蟲=名==='昆蟲館';
+  遠.material.dispose(); 遠.material=new THREE.MeshBasicMaterial({map:畫布圖(512,640,(...a)=>月窗(...a,設))}); 遠.userData.丟圖=1;
+  const 葉叢=花葉(g), 花叢=花葉(g), 葉色=菜?[0x508c37,0x90ba46,0x2a7446]:蟲?[0x0a4939,0x50aa55,0x95d446]:[0x165743,0x33a383,0x83ce99];
+  const 亂=i=>Math.abs(Math.sin(i*1234.53)*9876.3)%1, t=new THREE.Object3D();
+  牆.forEach(([x,,z,r],i)=>{
+    t.rotation.y=r; t.position.set(x,0,z);t.translateZ(外+.26);
+    const a=Math.cos(r), b=-Math.sin(r);
+    for(let j=0;j<5;j++){
+      const u=j-2+亂(i*5+j)*.4, X=t.position.x+a*u, Z=t.position.z+b*u;
+      const 尺=.42+亂(i*31+j)*.67;
+      for(let k=0;k<5;k++) 葉叢.葉(X,.015,Z,r*-1+k*.6,.45+.21*亂(i+j),尺*(.6+亂(j*13+k)),.145,葉色[(k+j)%3],.16);
+      if(j%2===0) 花叢.開花(X-b*.35,尺*.87,Z+a*.35,.2+亂(i+j)*.15,6,圃?0xffffff:冬&&x<20?0xadf6ff:菜?0xffc242:蟲?0xfab4ff:j?0xffadd1:0xfcfff7);
+      if(j===0 || j===4){
+        for(let k=0;k<6;k++)葉叢.葉(X,高+.1-k*.22,Z,k%2 ? -r+.48 : -r+2.65,.41,-.4-亂(k+i)*.36,.16,葉色[k%3]);
+      }
+    }
+  });
+  葉叢.完(); w.花帶=花叢.完(); if(圃)w.花帶.material.color.set(0x96929a);
+  /* 弧形玻璃屋頂。大片天空由原天空著色器畫，這裡只畫輕薄的窗格與銅梁。 */
+  const 跨=王?13:23, 深=w.行*5, 中線=(w.列-1)*2.5, 頂=高+6.4, 頂點=[];
+  const 屋=(x,z)=>V(中線+跨*x,頂-6.4*x*x,z);
+  for(let j=0;j<=深;j+=5)for(let i=-12;i<12;i++)頂點.push(屋(i/12,j-2.5),屋((i+1)/12,j-2.5));
+  for(let i=-12;i<=12;i++)頂點.push(屋(i/12,-2.5),屋(i/12,深-2.5));
+  const 梁=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(頂點),new THREE.LineBasicMaterial({color:0xffecbb,transparent:true,opacity:.56}));
+  梁.userData.自建=1;g.add(梁);
+  const 月=自建面(g,new THREE.SphereGeometry(2.3,24,16),new THREE.MeshBasicMaterial({color:0xfffee9,fog:false}));
+  月.position.set(中線,王?7.25:頂+3,王?-.65:深*.24);
+  const 暈=光暈(0xe4fff9,12,.82);暈.position.copy(月.position);暈.position.z+=2;g.add(暈);
+  if(王) {
+    /* 背瓣在王座後面向上展開，前沿只到腳下。首領離開後仍留一朵白雛菊。 */
+    const [x,z]=中(...w.在['1'][0]), 冠=花葉(g);
+    /* 王座的長瓣從一個花心向外捲起。縱向分段漸層，靠近看也有凹下的瓣脈和金邊。 */
+    const 瓣=[],彩=[],金線=[],色=new THREE.Color();
+    for(let 層=0;層<3;層++)for(let j=-6+層;j<=6-層;j++){
+      const a=j*(.226+層*.037),長=6.65-層*1.4, 底色=new THREE.Color([0x822e62,0x9e255f,0x632146][層]);
+      const 尖色=new THREE.Color([0xffebd4,0xffaac6,0xffdfb1][層]),軸=Math.sin(a);
+      const 花點=(t,s)=>{
+        const 寬=Math.pow(Math.max(0,Math.sin(Math.PI*t)),.72)*(1+.22*t), 伸=長*t;
+        return V(x+軸*伸+Math.cos(a)*s*寬,.04+Math.cos(a)*伸-s*軸*寬+t*.76,z-2.6+層*.79-1.15*Math.sin(t*3)+.34*s*s*寬-.35*t);
+      };
+      const 放=(t,s)=>{
+        const p=花點(t,s);
+        瓣.push(p.x,p.y,p.z);
+        色.copy(底色).lerp(尖色,Math.pow(t,1.65)).multiplyScalar(.65+s*s*.31+(s===0?.25:0));
+        彩.push(色.r,色.g,色.b);
+      };
+      for(let n=0;n<14;n++){
+        const t=n/14,u=(n+1)/14;
+        for(let l=-3;l<3;l++){
+          const p=l/3,q=(l+1)/3;
+          放(t,p);放(u,p);放(u,q);放(t,p);放(u,q);放(t,q);
+        }
+        for(const s of [-1,0,1])金線.push(花點(t,s),花點(u,s));
+      }
+    }
+    const 花冠=new THREE.BufferGeometry();
+    花冠.setAttribute('position',new THREE.Float32BufferAttribute(瓣,3));花冠.setAttribute('color',new THREE.Float32BufferAttribute(彩,3));
+    自建面(g,花冠,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}));
+    const 緣=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(金線),new THREE.LineBasicMaterial({color:0xffebba,transparent:true,opacity:.66}));
+    緣.userData.自建=1;g.add(緣);
+    for(const d of [-1,1])for(let j=0;j<4;j++){
+      const 珠=光暈(0xffc175,.82,.9);珠.position.set(x+d*(2.8+j),6.7-j*j*.25,z-2);g.add(珠);
+    }
+    for(let i=0;i<16;i++)冠.葉(x,.065,z,i*Math.PI/8,4.2,.21,.96,i%2?0xf880b1:0xffdfdc,.04);
+    冠.開花(x,.17,z,1.8,14,0xfffbec,.14);冠.完();
+    const 台=自建面(g,new THREE.CylinderGeometry(4.4,4.5,.12,64),new THREE.MeshStandardMaterial({color:0xbf9e60,metalness:.55,roughness:.3}));
+    台.position.set(x,.06,z);
+  }
+  if(蟲)蝶群(w);
+  if(王||冬||名==='玻璃花房')飄花(w);
+}
+
+/* 每區只建一次，重寫時改顏色、動畫和可見物。所有材質由丟() 隨場景釋放。 */
+const 花色表={紅:0xfc3050,橘:0xff772a,黃:0xffce2b,綠:0x74ed63,青:0x4cfff0,藍:0x419fff,紫:0xbd60ff,粉:0xff92bb,白:0xfffcef,灰:0xafabbf,黑:0x291e39,褐:0x975632,彩:0xffffff};
+/* 昆蟲館各叢巨菇都有自己的蝶群。翅膀共用一張透明貼圖和一次繪製。 */
+function 蝶群(w) {
+  const 翅=畫布圖(192,192,c=>{
+    const 色=c.createLinearGradient(0,0,172,160);色.addColorStop(0,'#ffffbc');色.addColorStop(.5,'#87ffeb');色.addColorStop(1,'#7757ff');
+    c.lineWidth=8;c.fillStyle=色;c.strokeStyle='#252646';
+    c.beginPath();c.moveTo(6,109);c.bezierCurveTo(44,34,175,-12,180,15);c.quadraticCurveTo(171,95,105,101);
+    c.bezierCurveTo(175,147,94,225,50,163);c.closePath();c.fill();c.stroke();
+    c.lineWidth=3;for(const [x,y] of [[165,32],[148,70],[108,97],[103,164],[68,168]]){
+      c.beginPath();c.moveTo(9,109);c.lineTo(x,y);c.stroke();c.fillStyle='#fff7b3';c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.fill();
+    }
+  });
+  const 菇=w.在.P, 翼=new THREE.InstancedMesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshBasicMaterial({map:翅,side:THREE.DoubleSide,alphaTest:.4}),菇.length*6);
+  翼.userData={自建:1,丟圖:1};翼.frustumCulled=false;w.g.add(翼);
+  const t=new THREE.Object3D();
+  w.飄動=時=>{
+    for(let i=0;i<菇.length*3;i++){
+      const [x,z]=中(...菇[i%菇.length]), a=時*.72+i*2.3;
+      for(let j=0;j<2;j++){
+        t.position.set(x+Math.cos(a)*1.76,2.42+.73*Math.sin(2*a+i),z+1.61*Math.sin(a));
+        t.rotation.set(-.63,a+(j?1:-1)*(.64+.54*Math.sin(時*13+i)),.21*Math.cos(a),'YXZ');
+        if(!j)t.rotateY(Math.PI);
+        t.translateX(.2);t.updateMatrix();翼.setMatrixAt(2*i+j,t.matrix);
+      }
+    }
+    翼.instanceMatrix.needsUpdate=true;
+  };
+}
+function 飄花(w) {
+  const o=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1),new THREE.MeshBasicMaterial(),96), m=new THREE.Object3D();
+  o.userData.自建=1;o.frustumCulled=false;w.g.add(o);
+  const 季=w.名==='四季迴廊', 甲=季||w.設.王座?'雪':'春';
+  w.飄動=t=>{
+    const 季節=季?w.寫處?.種類||甲:甲;
+    const 雨=季節==='雨', 雪=季節==='雪', 晴=季節==='晴'||季節==='星';
+    o.material.color.set(({雨:0x9ccaff,雪:0xeefcff,晴:0xffdf66,星:0xffffff,秋:0xff953b,春:0xffb4d9,虹:0xffffff})[季節]);
+    for(let i=0;i<o.count;i++){
+      const a=i*2.4+t, k=(i*.38+t*(雨?1:晴?.053:.14))%1, 尺=雨?.018:雪||晴?.04:.075;
+      const x=玩.x+(i*7.67+1998-玩.x)%18-9, z=玩.z+(i*1.517+1998-玩.z)%18-9;
+      m.position.set(x+(雨?0:Math.sin(a)),晴?7*k:7*(1-k),z+Math.sin(a*.6));
+      m.rotation.set(雨?0:a,i,雨?.09:t*.7+i);
+      m.scale.set(尺,雨?.31:尺,雪?尺:尺*.23);m.updateMatrix();o.setMatrixAt(i,m.matrix);
+    }
+    o.instanceMatrix.needsUpdate=true;
+  };
+}
+async function 溫室寫字(w) {
+  const {名,寫處:h,設}=w,{亮,組}=h, 樣={}, 動作=[], 形=(k,g=亮)=>{const o=new THREE.Group();g.add(o);樣[k]=o;return o;};
+  const 置=(g,geo,色,x,y,z)=>{const o=自建面(g,geo,new THREE.MeshStandardMaterial({color:色,roughness:.54}));o.position.set(x,y,z);return o;};
+  /* 會動的小蟲、眼睛與豆子各自共用球面；同一隊一次繪製。 */
+  const 一串=(n,半徑)=>{
+    const o=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshStandardMaterial(),n), m=new THREE.Matrix4(), 色=new THREE.Color();
+    o.userData.自建=1;o.frustumCulled=false;亮.add(o);
+    return {
+      染(i,c){o.setColorAt(i,色.set(c));o.instanceColor.needsUpdate=true;},
+      放(i,x,y,z,r=半徑){o.setMatrixAt(i,m.makeScale(r,r,r).setPosition(x,y,z));o.instanceMatrix.needsUpdate=true;}
+    };
+  };
+  const 設物=async(k,i,y,s)=>{const o=await 放(設.互動.模[i]);o.scale.setScalar(s);o.position.y=y;形(k).add(o);return o;};
+  const 結花=(g,x,y,z,尺,色)=>{
+    const 梗=花葉(g);
+    for(let i=0;i<5;i++)梗.葉(x,y-.53*尺,z,i*1.257,.8*尺,.43*尺,.24*尺,0x64c35b);
+    梗.開花(x,y,z,尺,10,色,.48);const 花=梗.完();
+    花.geometry.translate(-x,-y,-z).rotateX(.66).translate(x,y,z);
+    return 花;
+  };
+  if(名==='玻璃花房'){
+    await 設物('樹',1,1.06,.98);const 蘋=await 設物('果',2,1.84,.95);
+    /* 只有蘋果用蘋果的模型；其他水果換成自己的顏色和形狀 */
+    const 果串=new THREE.InstancedMesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshStandardMaterial({roughness:.5}),9), 果位=new THREE.Object3D();
+    果串.userData.自建=1;果串.frustumCulled=false;樣.果.add(果串);
+    const 果葉=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshStandardMaterial({color:0x4caf50,roughness:.6}),3);
+    果葉.userData.自建=1;果葉.frustumCulled=false;樣.果.add(果葉);
+    const 梨=await 放('具_梨'), 梨尺=梨.userData.尺;梨.scale.setScalar(1.05/Math.max(梨尺.x,梨尺.y,梨尺.z));梨.position.y=2.1-(模型表['具_梨'].中?0:梨尺.y*梨.scale.x*.5);樣.果.add(梨);
+    const 果色={桃:0xffa79b,李:0x8f4a9e,香:0xffdf4f,蕉:0xffdf4f,橘:0xff9a2e,橙:0xff9a2e,葡:0x7d4bc0,萄:0x7d4bc0,茄:0x67389e,杏:0xffbb5c,栗:0x8a5433,瓜:0x67b94a};
+    h.結果=c=>{
+      const 色=果色[c], 串='葡萄'.includes(c), 長='香蕉茄'.includes(c);梨.visible=c==='梨';蘋.visible=!色&&c!=='梨';果串.visible=果葉.visible=!!色;if(!色)return;
+      for(let i=0;i<9;i++){
+        const a=i*2.4, 有=串||i<3, r=串?.17:長?.15:.3;
+        if(串)果位.position.set(Math.sin(a)*.24*(1-i/12),2.35-i*.1,Math.cos(a)*.24*(1-i/12));
+        else 果位.position.set((i-1)*.56,1.95+(i===1?.3:0),0);
+        果位.rotation.set(0,0,長?(i-1)*.45:0);果位.scale.set(r,有?長?.44:r:0,r);if(!有)果位.scale.setScalar(.0001);
+        果位.updateMatrix();果串.setMatrixAt(i,果位.matrix);
+        if(i<3){果位.position.y+=串?(i?-9:.26):(長?.44:.32);果位.rotation.set(0,i,.5);果位.scale.set(.17,.03,.08);果位.updateMatrix();果葉.setMatrixAt(i,果位.matrix);}
+      }
+      果串.instanceMatrix.needsUpdate=果葉.instanceMatrix.needsUpdate=true;果串.material.color.set(色);
+    };
+    const 竹=形('竹'), 苗=形('芽'), 花=形('花'), 草=花葉(苗), 枝=花葉(竹);
+    for(let i=-1;i<=1;i++){
+      const x=i*.44, 高=i===0?2.65:i>0?1.8:2.17;
+      置(竹,new THREE.CylinderGeometry(.065,.1,高,10),0x6eae42,x,1+高/2,0);
+      for(let j=1;j<=4;j++){
+        const y=1+j*高/4;
+        置(竹,new THREE.CylinderGeometry(.104,.1,.067,10),0xd0db63,x,y,0);
+        for(const d of [0,1])枝.葉(x,y,0,d*Math.PI+.27*i,.51,.31,.095,0x92d65a);
+      }
+      結花(花,i*.76,1.55+(i===0?.5:0),0,i?.58:.83,i?0xf5a7db:0xfff4e2);
+    }
+    for(let i=0;i<19;i++)草.葉(0,1.06,0,i*2.4,1.06-i*.046,.76+i*.046,.25,i%2?0xaaea78:0x34b782,.36);
+    草.完();枝.完();
+  }
+  if(名==='四季迴廊'){
+    await 設物('雪',1,2.38,1.03);await 設物('雨',2,2.36,1.05);
+    for(const [k,色] of [['春',0xffafdb],['秋',0xf79035]])結花(形(k),0,2.13,0,1.1,色);
+    const 陽=形('晴');置(陽,new THREE.SphereGeometry(.56,20,16),0xffcb4e,0,2.35,0).material.emissive.set(0xff9017);
+    const 芒=光暈(0xffc248,4);芒.position.y=2.3;陽.add(芒);
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;置(陽,new THREE.ConeGeometry(.096,.32,5),0xffcf4b,.83*Math.sin(a),2.35+.83*Math.cos(a),0).rotation.z=-a;}
+    const 虹=形('虹');
+    [0xff5a5a,0xff9f3f,0xffe04a,0x67d86a,0x4fb8ff,0x5a6cff,0xa763ff].forEach((色,i)=>{const o=置(虹,new THREE.TorusGeometry(1.5-i*.1,.055,8,36,Math.PI),色,0,1.35,0);o.material.emissive.set(色).multiplyScalar(.45);});
+    await 設物('星',3,2.35,1.5);
+    const 光色={晴:0xffce76,雪:0x94daff,星:0x5652ae,春:0xffb4d9,秋:0xffab54,雨:0x728abf,虹:0xb4dcff};
+    h.換季=k=>{
+      w.天.material.uniforms.b.value.set(光色[k]);w.天光.color.set(光色[k]).lerp(new THREE.Color(0xffffff),.34);
+      S.fog.color.set(光色[k]).multiplyScalar(.32);
+    };
+  }
+  if(名==='昆蟲館'){
+    /* 領隊拍翅、跳躍或游動。重寫時只換一個共用 GLB，過期的載入不會蓋掉新領隊。 */
+    const 隊=new THREE.Group();亮.add(隊);
+    const 蝶=形('蝶',隊), 蜂=形('蜂',隊), 蟲=形('蟲',隊), 飛蟲=形('飛蟲',隊), 翅=[];
+    for(let i=0;i<3;i++){
+      const x=(i-1)*.5,y=i===1?.18:-.05;
+      置(飛蟲,new THREE.SphereGeometry(.1,10,8),0x6b5a4a,x,y,0).scale.set(.8,.8,1.9);
+      for(const d of [-1,1]){const a=置(飛蟲,new THREE.SphereGeometry(.15,10,6),0xdff2ff,x+d*.15,y+.1,-.03);a.scale.set(1,.14,.55);a.rotation.z=d*.5;}
+    }
+    for(const d of [-1,1]){
+      const 根=new THREE.Group();蝶.add(根);翅.push([根,d]);
+      for(const r of [1,-1]){
+        const a=置(根,new THREE.SphereGeometry(1,14,9),r>0?0x34d8ff:0x7970ff,d*.32,r*.21,0);
+        a.scale.set(.36,r>0?.23:.19,.06);a.rotation.z=d*r*.51;
+        const 斑=置(根,new THREE.SphereGeometry(.091,8,6),0xfff6be,d*.41,r*.27,.05);斑.scale.z=.36;
+      }
+      置(蜂,new THREE.SphereGeometry(.18,10,8),0xd4f9ff,d*.16,.19,0).scale.set(.75,1.12,.36);
+    }
+    置(蝶,new THREE.SphereGeometry(.095,10,8),0x322645,0,0,0).scale.y=3;
+    for(let i=0;i<5;i++){
+      置(蜂,new THREE.SphereGeometry(.22,12,8),i%2?0x422b2e:0xffbe32,0,0,.12*i-.25).scale.z=.53;
+      置(蟲,new THREE.SphereGeometry(.18,10,8),i===4?0xfb9a5d:0x7ddc65,0,Math.sin(i*2)*.09,i*.22-.48);
+    }
+    for(const g of [蜂,蟲])for(const d of [-1,1])置(g,new THREE.SphereGeometry(.042,8,6),0x241f39,d*.09,.047,g===蟲?.55:.342);
+    const 蛙=形('蛙',隊);
+    置(蛙,new THREE.SphereGeometry(.34,16,10),0x7fcd38,0,0,0).scale.set(1.13,.9,1);
+    置(蛙,new THREE.SphereGeometry(.26,12,8),0xfff9cb,0,-.07,.1).scale.z=.95;
+    for(const d of [-1,1]){
+      置(蛙,new THREE.SphereGeometry(.132,12,8),0xfafff7,d*.19,.23,.12);
+      置(蛙,new THREE.SphereGeometry(.07,10,8),0x132636,d*.19,.23,.224);
+      置(蛙,new THREE.SphereGeometry(.145,10,8),0x74c337,d*.31,-.21,0).scale.z=1.4;
+    }
+    let 領;
+    h.領隊=(c,k)=>{
+      領?.removeFromParent();領=null;h.隨隊=null;
+      const 模=k==='飛'&&c!=='雞'?'效_鳥':具表[c]?.全;
+      if(!['獸','飛','水'].includes(k))return;
+      /* 沒有這種動物的模型時，讓代表牠的字牌帶隊。 */
+      h.隨隊=隊;if(!模)return;
+      放(模).then(o=>{
+        if(世!==w||h.字!==c||領)return;
+        領=o;const s=o.userData.尺;o.scale.setScalar(1.12/Math.max(s.x,s.y,s.z));
+        if(!模型表[模].中)o.position.y=-s.y*o.scale.x*.5;
+        隊.add(o);h.隨隊=null;
+      }).catch(()=>{ /* 模型暫時讀不到，保留隊伍與字牌。 */ });
+    };
+    const 小隊=一串(16);
+    for(let i=0;i<16;i++)小隊.染(i,i>=8?0x362833:i%2?0xffc234:0x8df477);
+    動作.push(t=>{
+      const a=t*1.35;
+      隊.position.set(Math.sin(a)*1.03,2.03+Math.abs(Math.sin(3*t))*.34,Math.cos(a)*.54);
+      隊.rotation.y=.43*Math.cos(a);
+      翅.forEach(([翅,d])=>翅.rotation.y=d*(.4+.5*Math.sin(t*9)));
+      for(let i=0;i<8;i++){
+        const b=a-(i+1)*.32,x=Math.sin(b)*1.15,y=1.72+.22*Math.sin(b*3),z=Math.cos(b)*.7,r=.155-i*.007;
+        小隊.放(i,x,y,z,r);
+        if(i%2===0)for(let j=0;j<2;j++)小隊.放(i+8+j,x+(j-.5)*r*.72,y+.019,z+r*.9,.026);
+      }
+    });
+  }
+  if(名==='彩色花圃'){
+    const 花圈=[];
+    for(let i=0;i<9;i++){
+      const a=i*Math.PI*2/9;
+      花圈.push(結花(亮,Math.sin(a)*1.28,1.78+Math.cos(a)*.2,-Math.cos(a)*.91,.5,0xffffff));
+    }
+    const 花們=[w.花帶,...花圈].map(o=>({o,原:o.geometry.attributes.color.array.slice()}));
+    h.染=k=>{
+      const 色=new THREE.Color();
+      for(const [j,{o,原}] of 花們.entries()){
+        o.material.color.set(0xffffff);
+        const a=o.geometry.attributes.color;
+        /* 只染花瓣，保留葉片、花心與每一瓣的明暗。 */
+        o.userData.花瓣.forEach(([始,末],n)=>{
+          if(k==='彩')色.setHSL(((n+j)*.137)%1,.84,.67);else 色.set(花色表[k]);
+          for(let i=始;i<末;i++)a.setXYZ(i,原[3*i]*色.r,原[3*i+1]*色.g,原[3*i+2]*色.b);
+        });
+        a.needsUpdate=true;
+      }
+    };
+  }
+  if(名==='月光菜園'){
+    const 月=await 設物('月',1,3.02,.68);月.position.x=.96;
+    const 路=[],藤葉=花葉(亮);
+    for(let i=0;i<=72;i++) {
+      const a=i*.24,x=Math.sin(a)*.65,z=Math.cos(a)*.55;
+      路.push(V(x,1+i*.035,z));
+      if(i%4===0)藤葉.葉(x,1+i*.035,z,Math.PI/2-a,.56,.2,.25,0x63b953,.2);
+    }
+    藤葉.完();置(亮,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(路),72,.064,7,false),0x69c044,0,0,0);
+    const 豆=一串(6,.15), 莢=[];
+    for(const d of [-1,1]){
+      const o=置(亮,new THREE.SphereGeometry(1,14,10),0x80bb38,d*.23,2.37,.7);o.scale.set(.19,.77,.16);莢.push(o);
+    }
+    h.豆色=k=>{for(let i=0;i<6;i++)豆.染(i,({翠豆:0xbfff76,金豆:0xffce32,銀豆:0xeffaff})[k]);};
+    動作.push(t=>{
+      莢.forEach((o,i)=>o.rotation.z=(i?-1:1)*(.37+.13*Math.sin(t*3)));
+      for(let i=0;i<6;i++){const v=(i/6+t*.54)%1;豆.放(i,.07*Math.sin(i*6),2.88-1.94*v*v,.83+.25*Math.sin(v*Math.PI));}
+    });
+  }
+  /* 這張牌和門牌一起交給遮牌，考題出現時不會留下上一個答案。 */
+  const 紙=畫布圖(192,192,()=>{}), 筆=紙.image.getContext('2d');
+  const 牌=自建面(亮,new THREE.PlaneGeometry(.78,.78),new THREE.MeshBasicMaterial({map:紙,transparent:true,depthWrite:false}),true);
+  w.牌們.push(牌);
+  h.書寫=c=>{
+    const k=h.種類=設.互動.效果(c);
+    for(const [名,o] of Object.entries(樣))o.visible=名===k||名==='月';
+    h.換季?.(k);h.結果?.(c);h.染?.(k);h.領隊?.(c,k);h.豆色?.(k);
+    if(名==='彩色花圃'){h.色=花色表[k];h.環.material.color.set(h.色);h.光.material.color.set(h.色);}
+    牌.userData.文=c;筆.clearRect(0,0,192,192);筆.fillStyle='#0d3745';筆.strokeStyle='#feefb8';筆.lineWidth=5;
+    筆.beginPath();筆.arc(96,96,86,0,Math.PI*2);筆.fill();筆.stroke();
+    筆.textAlign='center';筆.textBaseline='middle';筆.font='bold 108px "Microsoft JhengHei", sans-serif';筆.fillStyle='#fffad9';筆.fillText(c,96,101);
+    紙.needsUpdate=true;
+  };
+  h.書動=t=>{
+    const a=Math.atan2(玩.x-h.本[0],玩.z-h.本[1])-組.rotation.y;
+    /* 寫字板是半透明的，開板時把上次的成果字牌收起，避免它透過板子。 */
+    牌.material.visible=!構.tx&&!構.ty;
+    牌.rotation.y=a;
+    if(h.隨隊)牌.position.copy(h.隨隊.position);
+    else 牌.position.set(Math.sin(a)*1.32,.91+.052*Math.sin(t*2),Math.cos(a)*1.32);
+    for(const f of 動作)f(t);
+  };
+}
+
 async function 建門(w) {
   for (const [k, [名, dx, dz]] of Object.entries(w.設.通 || {})) {
     const [x, z] = 中(...w.在[k][0]), 門 = await 放('拱門'), 組 = new THREE.Group();
     (w.門景 ??= []).push(組);
     組.position.set(x + dx * 1.1, 0, z + dz * 1.1); 組.rotation.y = Math.atan2(-dx, -dz); w.g.add(組); 組.add(門);
-    const 目的地 = w.區表[名], 色調 = 目的地?.牆 === '書牆' && '#' + new THREE.Color(目的地.天邊).getHexString();
+    const 目的地 = w.區表[名], 色調 = (目的地?.牆 === '書牆' || 目的地?.溫室) && '#' + new THREE.Color(目的地.天邊).getHexString();
     const 畫景 = 畫布圖(512, 640, (c, a, b) => 門景(c, a, b, 名, 色調));
     const 景 = 自建面(組, new THREE.PlaneGeometry(4.68, 5.7), new THREE.MeshBasicMaterial({ map: 畫景 }), true); 景.position.set(0, 2.8, -.48);
     const 字 = 畫布圖(384, 104, c => {
@@ -370,7 +750,8 @@ async function 建寫處(w, 字) {
   }
   if (設.互動.效 === '結局') 浮 = await 配(1,2.97,.92);
   w.寫處 = { 組, 主, 亮, 環, 光, 飛, 浮, 譜, y: 浮?.position.y, 色, 本: [x, z], 高: 4 };
-  if (設.互動.效) 館中寫字(w, 設.互動.效);
+  if (設.溫室) await 溫室寫字(w);
+  else if (設.互動.效) 館中寫字(w, 設.互動.效);
   寫亮(字);
 }
 /* 成功的字永遠取自玩家這一筆。反覆寫會重用同一張貼圖，換圖前已發出的舊載入也不能蓋回來。 */
@@ -439,7 +820,7 @@ export async function 轉向寫處() {
 function 寫處流光(w) {
   const h = w.寫處; if (!h?.組.visible) return;
   const t = 鐘, 亮 = h.亮.visible;
-  h.光.material.opacity = (亮 ? .84 : .37) + .1 * Math.sin(3 * t);
+  h.光.material.opacity = (亮 ? w.設.溫室 ? .4 : .84 : .37) + .1 * Math.sin(3 * t);
   h.環.scale.setScalar(1 + .05 * Math.sin(2 * t));
   if (!亮) return;
   h.書動?.(t);
@@ -472,7 +853,7 @@ export async function 進場景(名, { 借道 = false, 點亮, 區表 } = {}) {
   /* 窄口放拱門 */
   const 拱 = []; for (let r = 1; r < 行; r++) for (let c = 0; c < 列; c++) if (有(c, r) && 有(c, r - 1) && ((!有(c - 1, r) && !有(c + 1, r)) !== (!有(c - 1, r - 1) && !有(c + 1, r - 1)))) 拱.push([中(c, r)[0], 0, 中(c, r)[1] - 格 / 2, 0]);
   世 = { 名, 設, 區表, g, 在, 圖, 行, 列, 有, 擋: new Set(), 醒: .15, 目醒: .15, 轉: [], 敵: null, 物: {} };
-  const 板群 = await 群放('地板', 地); if (設.地色) 板群.children.forEach(m => { m.material = m.material.clone(); m.material.color.set(設.地色); m.material.userData.自建 = 1; }); /* 石板邊緣不平整：底下墊一層石色，縫裡才不會透空 */ { const 補邊 = 設.牆 === '書牆' ? 1.8 : .4, 墊 = new THREE.InstancedMesh(new THREE.PlaneGeometry(格 + 補邊, 格 + 補邊).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: new THREE.Color(0x5a4c3c).multiply(new THREE.Color(設.地色 || 0xffffff)), roughness: 1 }), 地.length), m4 = new THREE.Matrix4(); 地.forEach((p, i) => 墊.setMatrixAt(i, m4.makeTranslation(p[0], -.1 - (i % 2) * .004, p[2]))); 墊.userData.自建 = 1; 墊.frustumCulled = false; g.add(墊); }
+  const 板群 = await 群放('地板', 地); if (設.地色) 板群.children.forEach(m => { m.material = m.material.clone(); m.material.color.set(設.地色); m.material.userData.自建 = 1; }); /* 石板邊緣不平整：底下墊一層石色，縫裡才不會透空 */ { const 補邊 = 設.牆 === '書牆' || 設.溫室 ? 1.8 : .4, 墊 = new THREE.InstancedMesh(new THREE.PlaneGeometry(格 + 補邊, 格 + 補邊).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: new THREE.Color(0x5a4c3c).multiply(new THREE.Color(設.地色 || 0xffffff)), roughness: 1 }), 地.length), m4 = new THREE.Matrix4(); 地.forEach((p, i) => 墊.setMatrixAt(i, m4.makeTranslation(p[0], -.1 - (i % 2) * .004, p[2]))); 墊.userData.自建 = 1; 墊.frustumCulled = false; g.add(墊); }
   g.add(板群);
   if (設.戶外) {
     建中庭(g, 牆);
@@ -486,7 +867,7 @@ export async function 進場景(名, { 借道 = false, 點亮, 區表 } = {}) {
     const t = new THREE.Object3D();
     牆.forEach(([x, , z, r], i) => {
       t.rotation.y = r; t.position.set(x, 尺.y / 2, z); t.translateZ(-.24);
-      if (設.牆 === '書牆') {
+      if (設.牆 === '書牆' || 設.溫室) {
         /* 書牆退在地板邊緣外。只在內角延伸背板，不讓薄片突出走道。底部沉入墊板。 */
         const dx=Math.round(Math.cos(r)), dz=-Math.round(Math.sin(r));
         const col=Math.round(x/格)-dz, row=Math.round(z/格)+dx;
@@ -502,10 +883,11 @@ export async function 進場景(名, { 借道 = false, 點亮, 區表 } = {}) {
       if (設.王座) 書王廳(世);
       await 建書架(世);
     }
+    if (設.溫室) 建溫室(世,牆,遠,外,尺.y);
     遠.userData.自建 = 1; g.add(遠);
   }
   if (設.通) await 建門(世);
-  if (設.互動) await 建寫處(世, 點亮);
+  if (設.互動 && !設.溫室) await 建寫處(世, 點亮);
   /* 吊燈與火光 */
   const 燈位 = []; if (設.燈 !== 0) for (let r = 0; r < 行; r++) for (let c = 0; c < 列; c++) if (有(c, r) && (r * 3 + c * 2) % 7 === 0) 燈位.push([中(c, r)[0], 5.2, 中(c, r)[1], r]); g.add(await 群放('吊燈', 燈位)); 世.燈位 = 燈位;
   世.火 = 星光(燈位.length * 6, .85); const P = 世.火.geometry.attributes, a = V(); 燈位.forEach((l, i) => { for (let j = 0; j < 6; j++) { const t = j / 6 * 6.283; P.position.setXYZ(i * 6 + j, l[0] + Math.cos(t) * .8, l[1] + 1.05, l[2] + Math.sin(t) * .8); } }); g.add(世.火); 世.火.userData.自建 = 1;
@@ -520,6 +902,8 @@ export async function 進場景(名, { 借道 = false, 點亮, 區表 } = {}) {
   const 束 = new THREE.MeshBasicMaterial({ map: 光束圖, color: 設.光 || 0x9fd8ff, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }); 世.束 = 束; const bg = new THREE.PlaneGeometry(2.4, 9); bg.translate(0, -4.5, 0);
   const 束群 = new THREE.InstancedMesh(bg, 束, Math.ceil(牆.length / 3)); 束群.userData.自建 = 1; 束群.frustumCulled = false; const T = new THREE.Object3D(); for (let i = 0, j = 0; i < 牆.length; i += 3, j++) { const [x, , z, r] = 牆[i]; T.position.set(x, 7.6, z); T.rotation.set(-.75, r, 0, 'YXZ'); T.updateMatrix(); 束群.setMatrixAt(j, T.matrix); } 束群.visible = !設.戶外; g.add(束群);
   世.塵 = 星光(260, .05, 設.光 || 0xbfe4ff); 世.塵.userData.自建 = 1; 世.塵資 = Array.from({ length: 260 }, () => [隨(-12, 12), 隨(.2, 6), 隨(-12, 12), 隨(0, 6.28)]); g.add(世.塵);
+  if (設.互動 && 設.溫室) await 建寫處(世, 點亮);
+  if(名==='昆蟲館'){世.塵.material.size=.21;世.塵.material.color.set(0xfff867);}
   /* 擺設 */
   for (const [k, 名2] of Object.entries(設.擺 || {})) for (const [c, r] of 在[k] || []) { const o = await 放(名2), [x, z] = 中(c, r); let 轉 = 0, dx = 0, dz = 0; if (!有(c, r - 1)) dz = -1; else if (!有(c - 1, r)) { 轉 = Math.PI / 2; dx = -1; } else if (!有(c + 1, r)) { 轉 = -Math.PI / 2; dx = 1; } else if (!有(c, r + 1)) { 轉 = Math.PI; dz = 1; } const 靠 = 格 / 2 - .35 - o.userData.尺.z / 2; o.position.set(x + dx * 靠, 0, z + dz * 靠); o.rotation.y = 轉; g.add(o); 世.擋.add(c + ',' + r); if (名2 === '星象儀') 世.轉.push(o); (世.物[k] ??= []).push(o); }
   /* 牆邊書架：塞在沒有標記的靠牆格 */
@@ -594,7 +978,21 @@ export async function 對戰鏡頭(E) {
 }
 export async function 敵攻(E, 擋住) { const 遠 = 夾(Math.hypot(玩.x - E.本[0], 玩.z - E.本[1]) - 2.2, 2, 12); await 動(.35, k => E.撲 = -k * .6); await 動(.2 + 遠 * .02, k => E.撲 = -.6 + k * (遠 + .6)); if (擋住) { 閃光(0xffe6a0, .35); } else { 閃光(0x30104a, .8); 震 = .5; } await 動(.45, k => E.撲 = 遠 * (1 - k)); }
 /* 場景裡直接打：前方看得到的怪（牆擋住不算）；很近的不管朝哪都算 */
-const 看得到 = (x, z) => { const d = Math.hypot(x - 玩.x, z - 玩.z), n = Math.ceil(d); for (let i = 1; i < n; i++) { const t = i / n; if (!世.有(Math.round((玩.x + (x - 玩.x) * t) / 格), Math.round((玩.z + (z - 玩.z) * t) / 格))) return false; } return true; };
+/* 一公尺一次的取樣會漏掉只擦過玻璃牆角的一小段。沿線每穿越一條格線就查一次。 */
+function 溫室視線(x,z) {
+  let c=Math.round(玩.x/格), r=Math.round(玩.z/格);
+  const u=Math.round(x/格), v=Math.round(z/格), dx=Math.sign(u-c), dz=Math.sign(v-r);
+  while(c!==u||r!==v){
+    const tx=c===u?Infinity:((c+dx*.5)*格-玩.x)/(x-玩.x);
+    const tz=r===v?Infinity:((r+dz*.5)*格-玩.z)/(z-玩.z);
+    if(Math.abs(tx-tz)<1e-8&&(!世.有(c+dx,r)||!世.有(c,r+dz)))return false;
+    if(tx<=tz)c+=dx;
+    if(tz<=tx)r+=dz;
+    if(!世.有(c,r))return false;
+  }
+  return true;
+}
+const 看得到 = (x, z) => { if (世.設.溫室) return 溫室視線(x,z); const d = Math.hypot(x - 玩.x, z - 玩.z), n = Math.ceil(d); for (let i = 1; i < n; i++) { const t = i / n; if (!世.有(Math.round((玩.x + (x - 玩.x) * t) / 格), Math.round((玩.z + (z - 玩.z) * t) / 格))) return false; } return true; };
 export const 距 = E => Math.hypot(E.本[0] - 玩.x, E.本[1] - 玩.z);
 export function 前敵(列) { let 好 = null, 分 = 1e9; for (const E of 列) { const d = 距(E), a = Math.atan2(-(E.本[0] - 玩.x), -(E.本[1] - 玩.z)) - 玩.yaw, 偏 = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (d > 11 || (偏 > 1 && d > 7) || !看得到(...E.本)) continue; const v = d + 偏 * 4; if (v < 分) { 分 = v; 好 = E; } } return 好; }
 export const 鎖定 = E => { 玩.鎖 = E; };
@@ -720,7 +1118,7 @@ function 更新(dt) {
   { const T = 氣.態; 氣.更(dt, cam); 鏡.倍 += (鏡.目 - 鏡.倍) * Math.min(1, dt * (鏡.目 > 1 ? 7 : 4)); const 基 = W > H ? 64 : 78, f2 = 2 * Math.atan(Math.tan(基 * Math.PI / 360) / 鏡.倍) * 180 / Math.PI * (1 + T.衝); if (Math.abs(f2 - cam.fov) > .01) { cam.fov = f2; cam.updateProjectionMatrix(); } u.手.scale.setScalar(1 / 鏡.倍); u.手.position.z = -.62; u.手.position.x = 目[0] / 鏡.倍 + (u.手.position.x - 目[0] / 鏡.倍) * (1 - f); u.手.position.y = 目[1] / 鏡.倍 + (u.手.position.y - 目[1] / 鏡.倍) * (1 - f);
     const U = 後.合.uniforms; U.asp.value = W / H; U.rr.value = T.波t * 1.5; U.rs.value = T.波 * Math.max(0, 1 - T.波t / .5); U.zb.value = T.閃力 > .03 ? T.閃力 * .8 : 0; if (U.rs.value > 0 || U.zb.value) { const p = T.心.clone().project(cam); U.cp.value.set((p.x + 1) / 2, (p.y + 1) / 2); } }
   /* 亮度跟著「醒來」程度 */
-  w.醒 += (w.目醒 - w.醒) * Math.min(1, dt * 1.2); const a = w.設.戶外 ? .85 : w.設.牆 === '書牆' ? .52 + .48 * w.醒 : w.醒; w.天光.intensity = .55 + a * 1.5; w.月.intensity = .35 + a * .8; w.束.opacity = .03 + a * .1; w.火.material.opacity = Math.min(1, a * 1.3) * (.85 + Math.sin(鐘 * 9) * .08); w.火.material.color.setRGB(3.2, 1.7, .6); w.天.material.uniforms.t.value = 鐘; w.天.position.set(玩.x, 0, 玩.z); u.尖光.intensity = 9 - a * 4;
+  w.醒 += (w.目醒 - w.醒) * Math.min(1, dt * 1.2); const a = w.設.戶外 ? .85 : w.設.溫室 ? .72 + .28 * w.醒 : w.設.牆 === '書牆' ? .52 + .48 * w.醒 : w.醒; w.天光.intensity = .55 + a * 1.5; w.月.intensity = .35 + a * .8; w.束.opacity = .03 + a * .1; w.火.material.opacity = Math.min(1, a * 1.3) * (.85 + Math.sin(鐘 * 9) * .08); w.火.material.color.setRGB(3.2, 1.7, .6); w.天.material.uniforms.t.value = 鐘; w.天.position.set(玩.x, 0, 玩.z); u.尖光.intensity = 9 - a * 4;
   const 近 = [...w.燈位].sort((p, q) => Math.hypot(p[0] - 玩.x, p[2] - 玩.z) - Math.hypot(q[0] - 玩.x, q[2] - 玩.z)); w.點.forEach((l, i) => { const p = 近[i]; if (!p) return; l.position.set(p[0], p[1] + .6, p[2]); l.intensity = a * 34 * (1 + Math.sin(鐘 * 11 + i * 2) * .05); });
   { const k = 1 - 氣.態.暗 * .72; w.天光.intensity *= k; w.月.intensity *= k; w.點.forEach(l => l.intensity *= k); } 後.合.uniforms.gy.value = (1 - a) * .62; 後.合.uniforms.ex.value = 1.02 + a * .18; 閃值 = Math.max(0, 閃值 - dt * 1.9); 後.合.uniforms.fl.value = 閃值; 後.合.uniforms.fc.value.copy(閃色);
   /* 浮塵、引路光 */
@@ -729,7 +1127,7 @@ function 更新(dt) {
   /* 摺摺跟著走 */
   const b = w.狐, 角 = 玩.yaw, tx = 玩.x - Math.sin(角 - .55) * 2.7, tz = 玩.z - Math.cos(角 - .55) * 2.7, d = Math.hypot(tx - b.position.x, tz - b.position.z); if (w.狐位) { b.position.lerp(w.狐位, Math.min(1, dt * 5)); b.rotation.y = Math.atan2(玩.x - b.position.x, 玩.z - b.position.z); } else { if (d > .25 && 可站2(tx, tz)) { b.position.x += (tx - b.position.x) * Math.min(1, dt * 3); b.position.z += (tz - b.position.z) * Math.min(1, dt * 3); b.position.y = Math.abs(Math.sin(鐘 * 9)) * .16 * Math.min(1, d); } const g = d > 1 ? Math.atan2(tx - b.position.x, tz - b.position.z) : Math.atan2(玩.x - b.position.x, 玩.z - b.position.z); b.rotation.y += Math.atan2(Math.sin(g - b.rotation.y), Math.cos(g - b.rotation.y)) * Math.min(1, dt * 6); }
   w.轉.forEach(o => o.rotation.y += dt * .25);
-  寫處流光(w); w.架動?.(鐘); w.頁動?.(鐘);
+  寫處流光(w); w.架動?.(鐘); w.頁動?.(鐘); w.飄動?.(鐘);
   for (const k of 'abcLMG') { const o = w.物[k]; if (o?.isObject3D) { if (o.isSprite) { o.position.y = 1.3 + Math.sin(鐘 * 2 + k.charCodeAt(0)) * .15; o.scale.setScalar(.7 + Math.sin(鐘 * 4) * .1); } else o.children[0].position.y = 1.4 + Math.sin(鐘 * 2) * .15; } }
   /* 敵人動作 */
   if (!w.鎖環) { w.鎖環 = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd777, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); w.鎖環.userData.自建 = 1; w.g.add(w.鎖環); } { const E = 玩.鎖, 有敵 = !!E && !!w.敵們?.includes(E); w.鎖環.visible = 有敵; if (有敵) { w.鎖環.position.set(E.本[0], .06, E.本[1]); w.鎖環.scale.setScalar(Math.max(E.o.userData.尺.x, 1.4) * (.72 + Math.sin(鐘 * 4) * .04)); } }

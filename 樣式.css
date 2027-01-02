@@ -83,3 +83,10 @@ textarea,input,select{font:18px var(--體);color:#1b2338;background:#fbf5e6;bord
 
 /* 考到的字換成注音時，小按鈕裡也要看得清楚 */
 .鈕列 .藏 .注,#敵條 .藏 .注,#我 .藏 .注{font-size:1.15em}
+/* 直式寫字時題目在左上方，收進圖鑑的小卡往上移，不蓋住題目 */
+@media(orientation:portrait){#寫:not([hidden])~#鑑訊{top:calc(74px + env(safe-area-inset-top))}}
+/* 橫式：互動鈕放在寫字鈕上方，拇指按得到，也不會蓋住中間的成果字牌 */
+@media(orientation:landscape){#看{left:auto;right:calc(24px + env(safe-area-inset-right));bottom:calc(190px + env(safe-area-inset-bottom));transform:none;max-width:34vw}.左手 #看{right:auto;left:calc(24px + env(safe-area-inset-left))}}
+/* 大字幕不壓到兩旁的圖鑑小卡、小地圖；直式左手時小地圖在血條下面 */
+@media(orientation:landscape){#字幕{padding:0 160px;top:max(15%,calc(156px + env(safe-area-inset-top)))}}
+@media(orientation:portrait){#字幕{padding:0 160px;font-size:44px}.左手 #圖小{top:calc(84px + env(safe-area-inset-top))}.左手 #鑑訊{top:calc(314px + env(safe-area-inset-top))}}

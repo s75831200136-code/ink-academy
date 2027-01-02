@@ -7,6 +7,13 @@ export const 日 = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()
 export const 加日 = (s, n) => { const [y, m, d] = s.split('-').map(Number); return 日(new Date(y, m - 1, d + n, 12)); };
 export const 差日 = (a, b) => { const f = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((f(b) - f(a)) / 864e5); };
 
+/* 改版前自由寫和默寫記在一起。讀檔時補一次：沒默寫過的字全算自由寫；整份都是自由寫的，每天也算 */
+export const 補自 = R => {
+  if (R.分自) return; R.分自 = 1;
+  const 日們 = Object.values(R.每日), 舊 = (R.題型.自由?.n || 0) - 日們.reduce((a, d) => a + (d.自 || 0), 0); if (舊 <= 0) return;
+  for (const x of Object.values(R.字)) if (x.自 === undefined && (x.first ?? null) === null && x.n) { x.自 = x.n; x.自對 = x.ok; }
+  if (Object.entries(R.題型).every(([k, t]) => k === '自由' || !t.n)) for (const d of 日們) { d.自 = d.n; d.自對 = d.ok; }
+};
 export const 新複習 = () => ({ 序: 0, 字: {}, 每日: {}, 題型: {} });
 
 /* 記一次作答。型：'默寫' 會推進學習階段；其他題型（第幾筆、下一筆…）只有答錯才會把字排回來複習 */
@@ -16,8 +23,9 @@ export function 記錄(R, 字, 對, 今天, 型 = '默寫', 錯處 = null) {
   const it = R.字[字] ??= { n: 0, ok: 0, ng: 0, first: null, step: null, due: null, learned: false, seq: 0 };
   const 沒默寫過 = it.step === null;
   it.n++; 對 ? it.ok++ : it.ng++; it.seq = R.序; it.last = 今天;
+  if (型 === '自由') { it.自 = (it.自 || 0) + 1; if (對) it.自對 = (it.自對 || 0) + 1; }   /* 自由寫另外記，答對率只看默寫 */
   if (it.first === null && 型 === '默寫') it.first = !!對;
-  const d = R.每日[今天] ??= { n: 0, ok: 0, 秒: 0 }; d.n++; if (對) d.ok++;
+  const d = R.每日[今天] ??= { n: 0, ok: 0, 秒: 0 }; d.n++; if (對) d.ok++; if (型 === '自由') { d.自 = (d.自 || 0) + 1; if (對) d.自對 = (d.自對 || 0) + 1; }
   const t = R.題型[型] ??= { n: 0, ok: 0 }; t.n++; if (對) t.ok++;
   if (!對) {
     it.step = 0; it.due = 今天; it.learned = false; it.wrongDay = 今天;
@@ -89,14 +97,19 @@ export const 洗牌 = (a, 亂 = Math.random) => { const b = [...a]; for (let i =
 /* 學習報告。單元：[{名, 字:[…]}]；範圍：考試範圍的字（沒設就是全部單元） */
 export function 報告(R, { 範圍, 單元, 今天, 考試日 }) {
   const e = c => R.字[c], 考過 = 範圍.filter(c => e(c)?.n), 會 = 範圍.filter(c => e(c)?.learned);
-  const sum = (cs, k) => cs.reduce((a, c) => a + (e(c)?.[k] || 0), 0), 百 = (a, b) => b ? Math.round(a / b * 100) : null;
+  const sum = (cs, k) => cs.reduce((a, c) => a + (e(c)?.[k] || 0), 0), /* 改版前沒分開記：從沒默寫過（first 是空的）的字，那些次數都是自由寫 */
+    只自 = c => !R.分自 && e(c) && e(c).自 === undefined && (e(c).first ?? null) === null && R.題型?.自由?.n > 0,
+    自 = c => 只自(c) ? [e(c).n, e(c).ok] : [e(c)?.自 || 0, e(c)?.自對 || 0], 默 = cs => sum(cs, 'n') - cs.reduce((a, c) => a + 自(c)[0], 0), 默對 = cs => sum(cs, 'ok') - cs.reduce((a, c) => a + 自(c)[1], 0), 百 = (a, b) => b ? Math.round(a / b * 100) : null;
+  /* 每日紀錄：舊的沒分開。整份都是自由寫就能確定，不然在家長頁註明 */
+  const 日們 = Object.values(R.每日), 舊自 = (R.題型?.自由?.n || 0) - 日們.reduce((a, d) => a + (d.自 || 0), 0), 全自 = Object.entries(R.題型 || {}).every(([k, t]) => k === '自由' || !t.n);
+  const 每日 = 舊自 > 0 && 全自 ? Object.fromEntries(Object.entries(R.每日).map(([k, d]) => [k, { ...d, 自: d.n, 自對: d.ok }])) : R.每日;
   const 首 = 考過.filter(c => e(c).first !== null && e(c).first !== undefined);
-  const 各 = 單元.map(u => ({ 名: u.名, 總: u.字.length, 考過: u.字.filter(c => e(c)?.n).length, 會: u.字.filter(c => e(c)?.learned).length, 答對率: 百(sum(u.字, 'ok'), sum(u.字, 'n')) })).filter(u => u.總);
+  const 各 = 單元.map(u => ({ 名: u.名, 總: u.字.length, 考過: u.字.filter(c => e(c)?.n).length, 會: u.字.filter(c => e(c)?.learned).length, 默過: u.字.filter(c => 默([c]) > 0).length, 答對率: 百(默對(u.字), 默(u.字)) })).filter(u => u.總);
   return {
     總: 範圍.length, 考過: 考過.length, 會: 會.length, 完成: 百(會.length, 範圍.length) ?? 0, 練過: 百(考過.length, 範圍.length) ?? 0,
-    答對率: 百(sum(範圍, 'ok'), sum(範圍, 'n')), 首次答對率: 百(首.filter(c => e(c).first).length, 首.length),
-    最弱: 各.filter(u => u.答對率 !== null && u.考過 >= 2).sort((a, b) => a.答對率 - b.答對率).slice(0, 3), 單元: 各,
+    答對率: 百(默對(範圍), 默(範圍)), 首次答對率: 百(首.filter(c => e(c).first).length, 首.length),
+    最弱: 各.filter(u => u.答對率 !== null && u.默過 >= 2).sort((a, b) => a.答對率 - b.答對率).slice(0, 3), 單元: 各,
     還沒會: 考過.filter(c => !e(c).learned).sort((a, b) => e(b).ng - e(a).ng).map(c => ({ 字: c, 錯: e(c).ng, 作答: e(c).n, 下次: e(c).due, 錯處: e(c).錯處 || '' })),
-    沒考過: 範圍.filter(c => !e(c)?.n), 倒數: 倒數日(考試日, 今天), 每日: R.每日, 題型: R.題型
+    沒考過: 範圍.filter(c => !e(c)?.n), 倒數: 倒數日(考試日, 今天), 每日: 每日, 舊混: 舊自 > 0 && !全自, 題型: R.題型
   };
 }
