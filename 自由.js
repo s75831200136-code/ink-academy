@@ -1,8 +1,8 @@
 /* 自由寫字：想寫什麼國字就寫什麼。認字、判斷筆順、沒學過的字要變成什麼魔法。 */
-import { 認字, 載索引, 索引字, 預備 } from './認字.js?v=20270102144253';
-import { 寫字判定, 帶名, 長, 等分, 缺段, 可點 } from './筆順.js?v=20270102144253';
-import { 字魔法 } from './字魔法.js?v=20270102144253';
-import { 取字, 有字, 載字 } from './字.js?v=20270102144253';
+import { 認字, 載索引, 索引字, 預備 } from './認字.js?v=20270102153751';
+import { 寫字判定, 帶名, 長, 等分, 缺段, 可點 } from './筆順.js?v=20270102153751';
+import { 字魔法 } from './字魔法.js?v=20270102153751';
+import { 取字, 有字, 載字 } from './字.js?v=20270102153751';
 let 候選 = [], 擴 = {}, 詞表 = {}, 不薦 = new Set('娼醅'); const 表 = {};
 export const 可自由 = () => 候選.length > 0;
 /* 載入認字索引、讀音、各章的招式（還沒玩到的章也能先用）。失敗就回到只用咒語卡 */
@@ -11,11 +11,11 @@ const 載詞表 = async () => { if (!有詞表()) 詞表 = await fetch('./資料
 export async function 載自由() {
   if (候選.length) { await 載詞表(); return true; }
   try {
-    擴 = await fetch('./資料/擴充音.json?v=20270102144253').then(r => r.json()).catch(() => ({}));
+    擴 = await fetch('./資料/擴充音.json?v=20270102153751').then(r => r.json()).catch(() => ({}));
     for (const c of await fetch('./資料/不推薦.json').then(r => r.json()).catch(() => [])) 不薦.add(c);
     await 載詞表();
-    await Promise.all(Array.from({ length: 10 }, async (_, i) => { const d = (await import(`./資料/第${String(i + 1).padStart(2, '0')}章.js?v=20270102144253`)).default; for (const l of d.字.trim().split('\n')) { const [字, 音, 詞, 句, 屬, 形, 招, 述] = l.split('|'); 表[字] = { 字, 音, 詞: 詞.split(','), 句, 屬, 形, 招, 述 }; } }));
-    候選 = await 載索引('./資料/認字索引.json?v=20270102144253'); let i = 0; const 慢慢備 = () => { 預備(候選.slice(i, i += 60)); if (i < 候選.length) setTimeout(慢慢備, 30); }; 慢慢備(); return true;
+    await Promise.all(Array.from({ length: 10 }, async (_, i) => { const d = (await import(`./資料/第${String(i + 1).padStart(2, '0')}章.js?v=20270102153751`)).default; for (const l of d.字.trim().split('\n')) { const [字, 音, 詞, 句, 屬, 形, 招, 述] = l.split('|'); 表[字] = { 字, 音, 詞: 詞.split(','), 句, 屬, 形, 招, 述 }; } }));
+    候選 = await 載索引('./資料/認字索引.json?v=20270102153751'); let i = 0; const 慢慢備 = () => { 預備(候選.slice(i, i += 60)); if (i < 候選.length) setTimeout(慢慢備, 30); }; 慢慢備(); return true;
   } catch (e) { console.warn('認字資料載入失敗，改用咒語卡', e); 候選 = []; return false; }
 }
 /* 兩個字合起來是不是真的詞（教育部辭典） */
@@ -45,6 +45,9 @@ const 允 = { 包: '麵湯肉菜', 果: '水漿糖芒蔬蘋青鮮瓜堅乾仙', 
 /* 逐詞看過的例外，優先於上面的規則 */
 const 非餐 = new Set('網咖 書齋 釐米 石筍 粉餅 調羹 澡豆 電鍋 鐵鍋 蒸鍋 飯鍋 快鍋 油鍋 腰鍋 鑼鍋 息肉 筋肉 皮肉 骨肉 葉肉 老豆 藤蘿 絲蘿 女蘿 松蘿 花梨 石蒜 巨蛋 商湯 殷湯 成湯 泡湯 金湯 糟糕 股栗 縮栗 繭栗 嘴甜 拌蒜 黑鍋 羅鍋 送餞 祖餞 釋菜 布穀 不穀 息穀 作齋 修齋 封齋 心齋 把齋 持齋 斗齋 治齋 蕭齋 甜蜜 桃李 下蛋 噴飯 麻豆 一湯 池湯 蘭湯 錢湯 盆湯 香湯 白蘋 采蘋 山茶 懷橘 租米 累黍 沙鍋 砂鍋 湯鍋 氣鍋 汽鍋 大鍋 誤餐 奉餞'.split(' ')), 是餐 = new Set('地瓜 胡桃 腰果 白果 米果 巧果 百果 蜜煎 割包 魚鬆 名菜 粗糧 細糧 軍糧 餘糧 行糧 戰糧 伙食 冷食 熱食 小食 扁食 果食 流食 生食 穀食 粉食 粗食 糖食 糧食 茶食 速食 飯食 三鮮 魚鮮 時鮮 生鮮 茶包 寒瓜 小鮮 甘鮮 茶果 生吃 偷吃 吞吃 貪吃 零吃 痛喝'.split(' '));
 export const 食詞 = (甲, c) => 非餐.has(甲 + c) ? false : 是餐.has(甲 + c) ? true : 允[c] !== undefined ? 允[c].includes(甲) : !禁[c]?.includes(甲);
+/* 第二個字的圖會畫成別種東西的詞（木瓜≠西瓜、番茄≠茄子）：第一段只亮字，合體用餐盤 */
+const 異 = { 茄: '番', 桃: '胡', 果: '腰米白堅巧芒乾漿糖', 包: '茶割', 鬆: '魚肉' };
+export const 異圖 = (甲, c) => c === '瓜' ? 甲 !== '西' : !!異[c]?.includes(甲);
 export const 詞用途 = 詞 => 食用(詞[1]) && !食詞(詞[0], 詞[1]) ? '' : 用途(詞[1]);
 export const 食用 = c => Object.keys(食).find(k => 食[k].includes(c)) || '';
 export const 用途 = c => 食用(c) || (防字.has(c) ? '盾' : 補字.has(c) ? '補' : '');

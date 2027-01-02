@@ -1,12 +1,12 @@
 /* 字靈圖鑑：不看答案寫對的字會收進來。銅＝第一次寫對；隔天以後再寫對＝銀；再過三天寫對＝金。只升不降。
    還沒收到的字只給注音，不露出字，免得變成看著抄。 */
-import { S, 開頁, 收頁, 標題, 字幕, 章們, 材, 課待, 可玩章 } from './遊戲.js?v=20270102144253';
-import { 有字, 載字, 取字, 未校, 注音 } from './字.js?v=20270102144253';
-import { 差日, 加日, 鑑隔 } from './複習.js?v=20270102144253';
-import { 組合表 } from './組合.js?v=20270102144253';
-import { 有詞表, 是詞, 載自由 } from './自由.js?v=20270102144253';
-import { 屬性表 } from './世界.js?v=20270102144253';
-import * as 畫 from './畫面3D.js?v=20270102144253'; import * as 音 from './音效.js?v=20270102144253';
+import { S, 開頁, 收頁, 標題, 章們, 材, 課待, 可玩章 } from './遊戲.js?v=20270102153751';
+import { 有字, 載字, 取字, 未校, 注音 } from './字.js?v=20270102153751';
+import { 差日, 加日, 鑑隔 } from './複習.js?v=20270102153751';
+import { 組合表 } from './組合.js?v=20270102153751';
+import { 有詞表, 是詞, 載自由 } from './自由.js?v=20270102153751';
+import { 屬性表 } from './世界.js?v=20270102153751';
+import * as 畫 from './畫面3D.js?v=20270102153751'; import * as 音 from './音效.js?v=20270102153751';
 export const 階名 = ['', '銅', '銀', '金'];
 const 逃 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), 月日 = d => d.split('-').slice(1).map(Number).join('/');
 const 區們 = () => { const 用 = new Set(), 區 = []; for (let n = 1; n <= 可玩章; n++) { const d = 章們[n]; if (d) for (const g of d.關) if (g.字) 區.push({ 名: `第 ${n} 章　${g.名}`, 字: [...g.字] }); } for (const u of S.家長.單元) 區.push({ 名: u.名, 字: u.字.map(x => x.字).filter(c => !課待(c)) });
@@ -15,7 +15,7 @@ const 區們 = () => { const 用 = new Set(), 區 = []; for (let n = 1; n <= 可
 const 試載 = cs => 載字(cs).catch(() => {});
 async function 重演(e, c, 階, 詞, 頁) {
   const 鈕 = [...e.querySelectorAll('button')]; if (鈕[0].disabled) return; const 捲 = e.scrollTop; 鈕.forEach(x => x.disabled = true); await 試載([c]);
-  if (!有字(c)) { 鈕.forEach(x => x.disabled = false); 字幕('現在讀不到這個魔法', '網路好了再點一次', '#9fb0c8', 2); return; }
+  if (!有字(c)) { 鈕.forEach(x => x.disabled = false); let n = e.querySelector('.讀不到'); if (!n) { n = document.createElement('p'); n.className = '讀不到'; n.setAttribute('role', 'status'); n.style.cssText = 'color:#ffd0a0;font-weight:800'; } n.textContent = '現在讀不到這個魔法，網路好了再點一次。'; (e.querySelector('.字卡 .下') || e.querySelector('.分頁')).after(n); return; }
   收頁(); try { await 演字(c, 材(c), 階, 詞); } catch (x) { console.warn('重演', x); 畫.藏杖(true); } 圖鑑頁(頁, 捲);
 }
 export async function 圖鑑頁(頁 = '字', 捲 = 0) {

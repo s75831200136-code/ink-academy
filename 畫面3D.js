@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './three/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './three/jsm/libs/meshopt_decoder.module.js';
-import { 學院, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102144253';
-import { 字魔法 } from './字魔法.js?v=20270102144253';
-import { 詞演 } from './詞魔法.js?v=20270102144253';
-import { 建氣勢 } from './氣勢.js?v=20270102144253';
+import { 學院, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102153751';
+import { 字魔法 } from './字魔法.js?v=20270102153751';
+import { 詞演 } from './詞魔法.js?v=20270102153751';
+import { 建氣勢 } from './氣勢.js?v=20270102153751';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), 格 = 5, 眼 = 1.65, 夾 = (v, a, b) => Math.max(a, Math.min(b, v)), 隨 = (a, b) => a + Math.random() * (b - a);
 const 緩 = t => t * t * (3 - 2 * t), 衝出 = t => 1 - Math.pow(1 - t, 3);
@@ -24,13 +24,13 @@ function 跑補(dt) { const a = 補; 補 = []; for (const k of a) { k.t += dt; c
 async function 載(名) {
   if (倉[名]) return 倉[名];
   return 倉[名] = (async () => {
-    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102144253', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
+    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102153751', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
     內.add(g); 內.rotation.set(設.rx || 0, (設.yaw || 0) * Math.PI / 180, 設.rz || 0); 內.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(內), s = b.getSize(V()), k = 設.寬 ? 設.寬 / s.x : (設.高 || 1) / s.y, c = b.getCenter(V());
     內.scale.multiplyScalar(k); 內.position.set(-c.x * k, 設.中 ? -c.y * k : -b.min.y * k, -c.z * k); o.add(內);
     o.traverse(m => { if (m.isMesh) { m.material.envMapIntensity = .9; if (m.material.map) m.material.map.anisotropy = 4; m.frustumCulled = true; } });
     o.userData.尺 = s.multiplyScalar(k); return o;
-  })();
+  })().catch(e => { delete 倉[名]; throw e; });
 }
 export async function 預載(名單, 進度) { let n = 0; await Promise.all([...new Set(名單)].map(async x => { await 載(x); 進度?.(++n / 名單.length); })); }
 async function 放(名) { const o = (await 載(名)).clone(true); o.userData = { ...(await 載(名)).userData }; return o; }
@@ -46,6 +46,14 @@ function 遮(w, dx, dz, d) { const px = -dz / d, pz = dx / d; for (const s of [0
 function 裁(w) {
   const 魔法 = S.children.some(o => o.userData.魔法), c = w.裁 ??= { x: 1e9, z: 0, a: 0 }; if (c.魔法 === 魔法 && c.寬 === W && Math.hypot(玩.x - c.x, 玩.z - c.z) < .6 && Math.abs(玩.yaw - c.a) < .06) return; c.魔法 = 魔法; c.寬 = W; c.x = 玩.x; c.z = 玩.z; c.a = 玩.yaw; const fx = -Math.sin(玩.yaw), fz = -Math.cos(玩.yaw), 半 = Math.cos(Math.min(1.35, Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .2));
   w.群們 ??= (() => { const a = []; w.g.traverse(o => { if (o.isInstancedMesh && o.userData.全) a.push(o); }); return a; })();
+  for (const o of w.門景 || []) {
+    const dx = o.position.x - 玩.x, dz = o.position.z - 玩.z, d = Math.hypot(dx, dz);
+    o.visible = d < 12 || (d < (魔法 ? 20 : 45) && (w.設.戶外 || !遮(w, dx, dz, d)));
+  }
+  if (w.寫處) {
+    const { x, z } = w.寫處.組.position, d = Math.hypot(x - 玩.x, z - 玩.z);
+    w.寫處.組.visible = d < 12 || (d < (魔法 ? 17 : 48) && (w.設.戶外 || !遮(w, x - 玩.x, z - 玩.z, d)));
+  }
   for (const I of w.群們) {
     const { 全, 位, 型 } = I.userData, A = I.instanceMatrix.array, 近 = [];
     /* 大招與組合技會同時放出多個模型，把遠景面數留給這些特效。 */
@@ -164,7 +172,8 @@ function 門景(c, w, h, 名) {
     c.save(); c.translate(-w * .36, 0); 塔影(c, w * 2, h * .86); c.restore();
   } else {
     const 光 = c.createRadialGradient(w / 2, h * .62, 1, w / 2, h * .62, h * .7);
-    光.addColorStop(0, 廊 ? '#afe9ec' : '#ffdfa4'); 光.addColorStop(.4, 廊 ? '#255778' : '#a06750'); 光.addColorStop(1, '#151832');
+    const 色 = { 長廊: '#255778', 工坊: '#ac4523', 廚房: '#b46938', 天文台: '#3f4288' };
+    光.addColorStop(0, 廊 ? '#afe9ec' : 名 === '天文台' ? '#c7d3ff' : '#ffdfa4'); 光.addColorStop(.4, 色[名] || '#a06750'); 光.addColorStop(1, '#151832');
     c.fillStyle = 光; c.fillRect(0, 0, w, h);
     for (let i = 5; i > 0; i--) {
       const r = w * .44 / i;
@@ -181,6 +190,7 @@ function 門景(c, w, h, 名) {
 async function 建門(w) {
   for (const [k, [名, dx, dz]] of Object.entries(w.設.通 || {})) {
     const [x, z] = 中(...w.在[k][0]), 門 = await 放('拱門'), 組 = new THREE.Group();
+    (w.門景 ??= []).push(組);
     組.position.set(x + dx * 1.1, 0, z + dz * 1.1); 組.rotation.y = Math.atan2(-dx, -dz); w.g.add(組); 組.add(門);
     const 畫景 = 畫布圖(512, 640, (c, a, b) => 門景(c, a, b, 名));
     const 景 = 自建面(組, new THREE.PlaneGeometry(4.68, 5.7), new THREE.MeshBasicMaterial({ map: 畫景 }), true); 景.position.set(0, 2.8, -.48);
@@ -191,6 +201,92 @@ async function 建門(w) {
     const 牌 = 自建面(組, new THREE.PlaneGeometry(3, .81), new THREE.MeshBasicMaterial({ map: 字 }), true); 牌.position.set(0, 3.66, .68);
   }
 }
+/* 寫字處共用模型與光點圖。每區只載當地的器物，額外的光點與星座線都隨場景釋放。 */
+async function 建寫處(w, 字) {
+  const { 名, 設 } = w, { 模, 色 } = 設.互動, [c, r] = w.在.H[0], [x, z] = 中(c, r);
+  const 組 = new THREE.Group(), 亮 = new THREE.Group(), 主 = await 放(模[0]);
+  組.position.set(x, 0, z); 組.add(主, 亮); w.g.add(組); w.擋.add([c, r].join());
+  const 高 = { 大廳: 2.2, 長廊: 2.15, 工坊: 1.6, 廚房: 1.4, 中庭: 1.45, 天文台: 2 }[名];
+  主.scale.setScalar(Math.min(高 / 主.userData.尺.y, 3.4 / 主.userData.尺.x));
+  if (名 === '廚房') 主.position.y = 主.userData.尺.y * 主.scale.x / 2 + .12;
+  if (名 === '大廳') 主.position.y = .8;
+  const 環 = 自建面(組, new THREE.RingGeometry(1.49, 1.55, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff96d0 }));
+  環.position.y = .075;
+  const 光 = 光暈(色, 3.5, .65); 光.position.y = 1.5; 組.add(光);
+  const 飛 = 星光(48, .24, 色); 飛.userData.自建 = 1; 亮.add(飛);
+  const 配 = async (i, y, s) => { const o = await 放(模[i]); o.position.y = y; o.scale.setScalar(s); 亮.add(o); return o; };
+  let 浮, 譜;
+  if (名 === '中庭') await 配(1, .72, 1.28);
+  if (名 === '工坊') {
+    const 火 = await 配(1, 高 * .62, .78); 浮 = await 配(2, 2.62, .94);
+    for (const o of [火, 浮]) o.traverse(m => {
+      if (!m.isMesh) return;
+      m.material = m.material.clone(); m.userData.材己 = 1;
+      m.material.emissive.setRGB(...(o === 火 ? [2.1, .46, .03] : [.32, .15, .008]));
+    });
+  }
+  if (名 === '大廳') 浮 = await 配(1, 3.32, .85);
+  if (名 === '長廊') {
+    譜 = 自建面(亮, new THREE.PlaneGeometry(3.3, 1.45), new THREE.MeshBasicMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, map: 畫布圖(512, 224, c => {
+        c.fillStyle = '#bffff6'; c.shadowColor = '#25cfc6'; c.shadowBlur = 14;
+        for (const [x, y] of [[70, 169], [202, 126], [302, 154], [418, 96]]) {
+          c.beginPath(); c.ellipse(x, y, 27, 17, -.44, 0, 2 * Math.PI); c.fill();
+          c.fillRect(x + 16, y - 82, 9, 78); c.beginPath(); c.moveTo(x + 18, y - 83);
+          c.quadraticCurveTo(x + 75, y - 59, x + 49, y - 28); c.lineTo(x + 18, y - 61); c.fill();
+        }
+      })
+    }), true); 譜.position.y = 2.79;
+  }
+  if (名 === '廚房') {
+    const 湯 = 自建面(亮, new THREE.CircleGeometry(.65, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffb34c }));
+    湯.position.y = 主.position.y + 主.userData.尺.y * 主.scale.x * .47;
+    const 火 = 光暈(0xff8422, 3, .9); 火.position.set(0, .16, .78); 亮.add(火);
+  }
+  if (名 === '天文台') {
+    浮 = await 配(1, 2.85, .6); 浮.position.x = -1.28;
+    const 星 = [[-1.5, 3.8], [-1, 3.54], [-.45, 3.58], [.16, 3.17], [.45, 2.5], [1.35, 2.57], [1.57, 3.29]].map(([x, y]) => V(x, y, .25));
+    const 線 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...星, 星[3]]), new THREE.LineBasicMaterial({ color: 0xc4eaff }));
+    線.userData.自建 = 1; 亮.add(線);
+    星.forEach(p => { const o = 光暈(0xc4f6ff, .44); o.position.copy(p); 亮.add(o); });
+  }
+  w.寫處 = { 組, 主, 亮, 環, 光, 飛, 浮, 譜, y: 浮?.position.y, 色, 本: [x, z], 高: 4 };
+  寫亮(字);
+}
+export function 寫亮(字, 演 = false) {
+  const h = 世?.寫處; if (!h) return;
+  h.字 = 字; h.亮.visible = !!字; h.環.material.color.set(字 ? h.色 : 0xff96d0);
+  h.光.material.color.set(字 ? h.色 : 0xff96d0);
+  if (字) {
+    h.飛.material.color.set(h.色).offsetHSL((字.codePointAt(0) % 7 - 3) * .012, 0, 0);
+    if (演) {
+      const [x, z] = h.本;
+      爆點(V(x, 1.84, z), [h.色, 0xffedbd, 0xffffff], 90, 3, 1.45);
+      閃光(h.色, .36);
+      動(.75, k => h.亮.scale.setScalar(.05 + .95 * 衝出(k)));
+    }
+  }
+}
+export async function 轉向寫處() {
+  const h = 世.寫處; h.組.rotation.y = Math.atan2(玩.x - h.本[0], 玩.z - h.本[1]);
+  await 面向(h);
+}
+function 寫處流光(w) {
+  const h = w.寫處; if (!h?.組.visible) return;
+  const t = 鐘, 亮 = h.亮.visible;
+  h.光.material.opacity = (亮 ? .84 : .37) + .1 * Math.sin(3 * t);
+  h.環.scale.setScalar(1 + .05 * Math.sin(2 * t));
+  if (!亮) return;
+  if (h.浮) { h.浮.position.y = h.y + .14 * Math.sin(t * 1.8); h.浮.rotation.y = w.名 === '天文台' ? Math.sin(t) * .35 : w.名 === '工坊' ? Math.sin(t) * .68 : t * .76; }
+  if (h.譜) { h.譜.position.y = 2.79 + Math.sin(t * 2) * .13; h.譜.rotation.z = Math.sin(t * 1.65) * .09; }
+  const a = h.飛.geometry.attributes.position, 花 = w.名 === '中庭', 湯 = w.名 === '廚房';
+  for (let i = 0; i < a.count; i++) {
+    const k = (i * .618 + t * (花 ? .27 : .42)) % 1, θ = i * 4.24 + k * 2.4;
+    const d = (.42 + i % 5 * .13) * (花 ? 2.2 : 湯 ? .36 + k * .64 : 1.44);
+    a.setXYZ(i, Math.cos(θ) * d, 花 ? 4.1 * (1 - k) : 湯 ? 1 + 2.15 * k : .16 + 3.25 * k, Math.sin(θ) * d);
+  }
+  a.needsUpdate = true;
+}
 function 丟(g) {
   g.traverse(o => {
     if (o.userData.自建) { o.geometry?.dispose(); if (o.userData.丟圖) o.material.map.dispose(); }
@@ -199,10 +295,10 @@ function 丟(g) {
   });
   g.removeFromParent();
 }
-export async function 進場景(名, { 借道 = false } = {}) {
+export async function 進場景(名, { 借道 = false, 點亮 } = {}) {
   const 設 = 學院[名] || 場景表[名], 圖 = 借道 ? 設.圖.map(s => s.replace(/[123LMGTE]/g, '.')) : 設.圖;
   /* 先把該區要用的模型讀好，這段時間留著門口的實景。 */
-  await 預載(['地板', 設.牆 || '牆', '吊燈', '拱門', '書架', '摺摺', ...Object.values(設.擺 || {}), ...(設.戶外 ? ['路燈', '具_櫻'] : []), ...(圖.join('').includes('w') ? ['名碑'] : []), ...(圖.join('').includes('T') ? ['門', '寶箱'] : [])]);
+  await 預載(['地板', 設.牆 || '牆', '吊燈', '拱門', '書架', '摺摺', ...(設.互動?.模 || []), ...Object.values(設.擺 || {}), ...(設.戶外 ? ['路燈', '具_櫻'] : []), ...(圖.join('').includes('w') ? ['名碑'] : []), ...(圖.join('').includes('T') ? ['門', '寶箱'] : [])]);
   if (世) 丟(世.g); 標 = null; 補.forEach(k => k.r()); 補 = [];
   const g = new THREE.Group(), 在 = {}, 行 = 圖.length, 列 = Math.max(...圖.map(r => r.length)), 有 = (c, r) => (圖[r]?.[c] ?? ' ') !== ' ';
   const 尺 = (await 載(設.牆 || '牆')).userData.尺, 外 = 設.戶外 ? 0 : 尺.z * .36, 地 = [], 牆 = []; for (let r = 0; r < 行; r++) for (let c = 0; c < 列; c++) { if (!有(c, r)) continue; const k = 圖[r][c], [x, z] = 中(c, r); 在[k] ??= []; 在[k].push([c, r]); 地.push([x, -模型表.地板.沉, z]); /* 石板有厚度，往下沉到表面剛好是 0，腳和影子才不會被蓋住 */ const 門 = 設.通?.[k]; if (!有(c, r - 1) && 門?.[2] !== -1) 牆.push([x, 0, z - 格 / 2 - 外, 0]); if (!有(c, r + 1) && 門?.[2] !== 1) 牆.push([x, 0, z + 格 / 2 + 外, Math.PI]); if (!有(c - 1, r) && 門?.[1] !== -1) 牆.push([x - 格 / 2 - 外, 0, z, Math.PI / 2]); if (!有(c + 1, r) && 門?.[1] !== 1) 牆.push([x + 格 / 2 + 外, 0, z, -Math.PI / 2]); }
@@ -227,6 +323,7 @@ export async function 進場景(名, { 借道 = false } = {}) {
     遠.userData.自建 = 1; g.add(遠);
   }
   if (設.通) await 建門(世);
+  if (設.互動) await 建寫處(世, 點亮);
   /* 吊燈與火光 */
   const 燈位 = []; if (設.燈 !== 0) for (let r = 0; r < 行; r++) for (let c = 0; c < 列; c++) if (有(c, r) && (r * 3 + c * 2) % 7 === 0) 燈位.push([中(c, r)[0], 5.2, 中(c, r)[1], r]); g.add(await 群放('吊燈', 燈位)); 世.燈位 = 燈位;
   世.火 = 星光(燈位.length * 6, .85); const P = 世.火.geometry.attributes, a = V(); 燈位.forEach((l, i) => { for (let j = 0; j < 6; j++) { const t = j / 6 * 6.283; P.position.setXYZ(i * 6 + j, l[0] + Math.cos(t) * .8, l[1] + 1.05, l[2] + Math.sin(t) * .8); } }); g.add(世.火); 世.火.userData.自建 = 1;
@@ -259,7 +356,7 @@ export const 醒來 = v => { if (世) 世.目醒 = v; };
 export const 移除物 = k => { const o = 世?.物[k]; if (o && !Array.isArray(o)) o.visible = false; if (k === 'T' && 世?.在.T) 世.擋.delete(世.在.T[0].join()); };
 export const 去格 = k => 世?.在[k]?.[0];
 /* 直接站到某格旁（讀檔續玩用） */
-export function 站(k, 退 = 1) { const p = 去格(k); if (!p) return; const [x, z] = 中(...p); let q = null; for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (走得(p[0] + dx * 退, p[1] + dz * 退)) { q = [p[0] + dx * 退, p[1] + dz * 退]; break; } q ??= p; const [a, b] = 中(...q); 玩.x = a; 玩.z = b; if (a !== x || b !== z) 玩.yaw = Math.atan2(-(x - a), -(z - b)); }
+export function 站(k, 退 = 1) { const p = 去格(k); if (!p) return; const [x, z] = 中(...p); let q = null; for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (走得(p[0] + dx * 退, p[1] + dz * 退) && !世.設.通?.[世.圖[p[1] + dz * 退][p[0] + dx * 退]]) { q = [p[0] + dx * 退, p[1] + dz * 退]; break; } q ??= p; const [a, b] = 中(...q); 玩.x = a; 玩.z = b; if (a !== x || b !== z) 玩.yaw = Math.atan2(-(x - a), -(z - b)); }
 const 走得 = (c, r) => 世.有(c, r) && !世.擋.has(c + ',' + r);
 function 可站(x, z) { const m = .7; for (const [a, b] of [[-m, -m], [m, -m], [-m, m], [m, m]]) if (!走得(Math.round((x + a) / 格), Math.round((z + b) / 格))) return false; for (const [a, b] of 世.架擋 || []) if (Math.abs(x - a) < 1.3 && Math.abs(z - b) < 2.4) return false; return true; }
 
@@ -267,7 +364,7 @@ function 可站(x, z) { const m = .7; for (const [a, b] of [[-m, -m], [m, -m], [
 let 標 = null;
 /* 留＝走到也不結束（打怪用：打倒才算） */
 export function 設目標(k, 到, 留 = false, 近 = 0) { 標 = k ? { k, 到, p: 去格(k), 路: [], t: 0, 留, 近 } : null; }
-function 找路(a, b) { const K = (c, r) => c + ',' + r, 從 = { [K(...a)]: null }, q = [a]; while (q.length) { const [c, r] = q.shift(); if (c === b[0] && r === b[1]) break; for (const [x, y] of [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]]) if (!(K(x, y) in 從) && (走得(x, y) || (x === b[0] && y === b[1]))) { 從[K(x, y)] = [c, r]; q.push([x, y]); } } const o = []; let p = b; if (!(K(...b) in 從)) return []; while (p) { o.unshift(p); p = 從[K(...p)]; } return o; }
+function 找路(a, b) { const K = (c, r) => c + ',' + r, 從 = { [K(...a)]: null }, q = [a]; while (q.length) { const [c, r] = q.shift(); if (c === b[0] && r === b[1]) break; for (const [x, y] of [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]]) if (!(K(x, y) in 從) && ((走得(x, y) && !世.設.通?.[世.圖[y][x]]) || (x === b[0] && y === b[1]))) { 從[K(x, y)] = [c, r]; q.push([x, y]); } } const o = []; let p = b; if (!(K(...b) in 從)) return []; while (p) { o.unshift(p); p = 從[K(...p)]; } return o; }
 /* 自動走到目標（自動試玩與「帶我去」用） */
 export function 自走() { if (標) { 標.自 = true; 標.t = 0; 標.路 = 找路(所在(), 標.p); } }
 export const 帶路中 = () => !!標?.自;
@@ -376,7 +473,7 @@ export function 施法(E, { 字: 寫的, 描, 屬, 形, 級, 大招, 階 = 0, �
     }, x => x);
     打(); if (級 >= 3) { 撞(1.3); await 動(.35, k => 燈.intensity = 70 * (1 - k)); }
     S.remove(fx); 圖.dispose(); 字.geometry.dispose(); 字.material.dispose(); 模.forEach(o => o.traverse(m => m.isMesh && m.material.dispose())); 鏡.目 = 1; 氣.收();
-  })();
+  })().catch(e => { console.info('施法', 寫的, e); 撞(); S.remove(fx); 圖.dispose(); 鏡.目 = 1; 氣.收(); }).finally(() => 命中());   /* 模型讀不到：照樣爆開打中，不會卡住 */
   return { 中了, 完 };
 }
 /* 組合技：兩種屬性的東西一起衝過來、合在一起，再爆開。動：旋、落、湧、聚 */
@@ -441,6 +538,7 @@ function 更新(dt) {
   /* 摺摺跟著走 */
   const b = w.狐, 角 = 玩.yaw, tx = 玩.x - Math.sin(角 - .55) * 2.7, tz = 玩.z - Math.cos(角 - .55) * 2.7, d = Math.hypot(tx - b.position.x, tz - b.position.z); if (w.狐位) { b.position.lerp(w.狐位, Math.min(1, dt * 5)); b.rotation.y = Math.atan2(玩.x - b.position.x, 玩.z - b.position.z); } else { if (d > .25 && 可站2(tx, tz)) { b.position.x += (tx - b.position.x) * Math.min(1, dt * 3); b.position.z += (tz - b.position.z) * Math.min(1, dt * 3); b.position.y = Math.abs(Math.sin(鐘 * 9)) * .16 * Math.min(1, d); } const g = d > 1 ? Math.atan2(tx - b.position.x, tz - b.position.z) : Math.atan2(玩.x - b.position.x, 玩.z - b.position.z); b.rotation.y += Math.atan2(Math.sin(g - b.rotation.y), Math.cos(g - b.rotation.y)) * Math.min(1, dt * 6); }
   w.轉.forEach(o => o.rotation.y += dt * .25);
+  寫處流光(w);
   for (const k of 'abcLMG') { const o = w.物[k]; if (o?.isObject3D) { if (o.isSprite) { o.position.y = 1.3 + Math.sin(鐘 * 2 + k.charCodeAt(0)) * .15; o.scale.setScalar(.7 + Math.sin(鐘 * 4) * .1); } else o.children[0].position.y = 1.4 + Math.sin(鐘 * 2) * .15; } }
   /* 敵人動作 */
   if (!w.鎖環) { w.鎖環 = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd777, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); w.鎖環.userData.自建 = 1; w.g.add(w.鎖環); } { const E = 玩.鎖, 有敵 = !!E && !!w.敵們?.includes(E); w.鎖環.visible = 有敵; if (有敵) { w.鎖環.position.set(E.本[0], .06, E.本[1]); w.鎖環.scale.setScalar(Math.max(E.o.userData.尺.x, 1.4) * (.72 + Math.sin(鐘 * 4) * .04)); } }
