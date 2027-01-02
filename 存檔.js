@@ -1,5 +1,5 @@
 /* 存檔：localStorage 主檔＋前一份備份＋IndexedDB 鏡像。讀檔取序號最大、讀得懂的那份；舊版一律升級，不清掉。 */
-import { 新複習, 補鑑 } from './複習.js?v=20270102153751';
+import { 新複習, 補鑑 } from './複習.js?v=20270102160051';
 const 測 = /[?&]test/.test(globalThis.location?.search || ''), 鍵 = '墨光學院_存檔' + (測 ? '_測試' : ''), 版 = 2;
 export const 新檔 = () => ({ 版, 序: 0, 進: { 章: 1, 關: 1, 步: 0 }, 過: {}, R: 新複習(), 教過: [], 險: [], 發: {}, 鑑: {}, 合: {}, 詞: {}, 碑: {}, 寶: [], 發現: {}, 點亮: {}, 足跡: {}, 野日: {}, 秒: 0, 段: [], 設定: { 樂: true, 聲: true, 念: true, 左手: false }, 家長: { 考試日: '', 單元: [], 範圍: [] } });
 export const 淨詞 = w => String(w).replace(/[^\p{Script=Han}]/gu, '').slice(0, 8);
@@ -37,12 +37,17 @@ async function 寫鏡(s) { const d = await 庫(); if (!d) return; d.transaction(
 export async function 讀檔() {
   const a = []; for (const k of [鍵, 鍵 + '_備份']) { try { a.push(解(localStorage.getItem(k))); } catch { } } a.push(await Promise.race([讀鏡(), new Promise(r => setTimeout(r, 1500))]));
   try { const 原 = localStorage.getItem(鍵); if (原 && !a[0]) localStorage.setItem(鍵 + '_讀不懂', 原); } catch { }   /* 讀不懂的也留一份，不直接蓋掉 */
-  const d = a.filter(Boolean).sort((x, y) => (y.序 || 0) - (x.序 || 0))[0]; navigator.storage?.persist?.().catch(() => { }); return d ? 升級(d) : null;
+  const d = a.filter(Boolean).sort((x, y) => (y.序 || 0) - (x.序 || 0))[0]; navigator.storage?.persist?.().catch(() => { }); try { 末 = localStorage.getItem(鍵); } catch { } return d ? 升級(d) : null;
 }
-let 鏡時 = 0, 備時 = 0;
+/* 兩個分頁同時開著：別頁存過新的進度，這一頁就不能再存，不然會把新的蓋掉。末＝這一頁最後讀到或寫下的內容 */
+let 鏡時 = 0, 備時 = 0, 末, 舊頁 = false, 通知 = () => { };
+export const 過期時 = f => { 通知 = f; if (舊頁) f(); };
+const 標舊 = () => { if (舊頁) return; 舊頁 = true; clearTimeout(存檔.t); 通知(); };
+globalThis.addEventListener?.('storage', e => { if (e.key === 鍵 && e.newValue !== null && 末 !== undefined && e.newValue !== 末) 標舊(); });
 export function 存檔(S) {
+  if (舊頁) return; try { const 今 = localStorage.getItem(鍵); if (今 !== null && 末 !== undefined && 今 !== 末) return 標舊(); } catch { }
   S.序++; const s = JSON.stringify(S), t = Date.now();
-  try { if (t - 備時 > 60000) { const 舊 = localStorage.getItem(鍵); if (舊 && 解(舊)) localStorage.setItem(鍵 + '_備份', 舊); 備時 = t; } localStorage.setItem(鍵, s); } catch (e) { console.warn('localStorage 存不進去，改存 IndexedDB', e); 鏡時 = 0; }
+  try { if (t - 備時 > 60000) { const 舊 = localStorage.getItem(鍵); if (舊 && 解(舊)) localStorage.setItem(鍵 + '_備份', 舊); 備時 = t; } localStorage.setItem(鍵, s); 末 = s; } catch (e) { console.warn('localStorage 存不進去，改存 IndexedDB', e); 鏡時 = 0; }
   if (t - 鏡時 > 2000) { 鏡時 = t; 寫鏡(s); } else { clearTimeout(存檔.t); 存檔.t = setTimeout(() => 寫鏡(JSON.stringify(S)), 2100); }
 }
 /* 小東西另外放（不進存檔和備份碼）：存小(名, 號, 內容)，號對得上才讀得到；只給名＝清掉 */
