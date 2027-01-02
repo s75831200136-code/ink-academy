@@ -1,21 +1,22 @@
 /* 字靈圖鑑：不看答案寫對的字會收進來。銅＝第一次寫對；隔天以後再寫對＝銀；再過三天寫對＝金。只升不降。
    還沒收到的字只給注音，不露出字，免得變成看著抄。 */
-import { S, 開頁, 收頁, 標題, 章們, 材, 課待, 可玩章 } from './遊戲.js?v=20270102091619';
-import { 有字, 載字, 取字, 未校, 注音 } from './字.js?v=20270102091619';
-import { 差日, 加日, 鑑隔 } from './複習.js?v=20270102091619';
-import { 組合表 } from './組合.js?v=20270102091619';
-import { 屬性表 } from './世界.js?v=20270102091619';
-import * as 畫 from './畫面3D.js?v=20270102091619'; import * as 音 from './音效.js?v=20270102091619';
+import { S, 開頁, 收頁, 標題, 章們, 材, 課待, 可玩章 } from './遊戲.js?v=20270102093137';
+import { 有字, 載字, 取字, 未校, 注音 } from './字.js?v=20270102093137';
+import { 差日, 加日, 鑑隔 } from './複習.js?v=20270102093137';
+import { 組合表 } from './組合.js?v=20270102093137';
+import { 屬性表 } from './世界.js?v=20270102093137';
+import * as 畫 from './畫面3D.js?v=20270102093137'; import * as 音 from './音效.js?v=20270102093137';
 export const 階名 = ['', '銅', '銀', '金'];
 const 逃 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), 月日 = d => d.split('-').slice(1).map(Number).join('/');
 const 區們 = () => { const 用 = new Set(), 區 = []; for (let n = 1; n <= 可玩章; n++) { const d = 章們[n]; if (d) for (const g of d.關) if (g.字) 區.push({ 名: `第 ${n} 章　${g.名}`, 字: [...g.字] }); } for (const u of S.家長.單元) 區.push({ 名: u.名, 字: u.字.map(x => x.字).filter(c => !課待(c)) });
   for (const q of 區) q.字 = [...new Set(q.字)].filter(c => !用.has(c) && !未校.has(c) && 有字(c) && 材(c) && 用.add(c)); const 他 = Object.keys(S.鑑).filter(c => !用.has(c)); return [...區.filter(q => q.字.length), ...(他.length ? [{ 名: '自己發現的字', 字: 他 }] : [])]; };
 export async function 圖鑑頁(頁 = '字', 捲 = 0) {
-  await 載字(Object.keys(S.鑑)); const 區 = 區們(), 數 = k => Object.values(S.鑑).filter(x => x.級 === k).length, 全 = 區.reduce((a, q) => a + q.字.length, 0), 收 = Object.keys(S.鑑).length, 合 = Object.keys(S.合).length;
+  await 載字(Object.keys(S.鑑)); const 區 = 區們(), 數 = k => Object.values(S.鑑).filter(x => x.級 === k).length, 全 = 區.reduce((a, q) => a + q.字.length, 0), 收 = Object.keys(S.鑑).length, 合 = 組合表.filter(k => S.合[k.鍵]).length, 詞 = Object.keys(S.詞);
   const 字頁 = () => 區.map(q => `<h3>${逃(q.名)}　<small>${q.字.filter(c => S.鑑[c]).length}／${q.字.length}</small></h3><div class="靈磚">${q.字.map(c => { const x = S.鑑[c]; return x ? `<button class="靈 階${x.級}" data-c="${c}">${c}</button>` : `<div class="靈 無" aria-label="還沒收到">${注音(材(c).音)}</div>`; }).join('')}</div>`).join('');
   const 合頁 = () => `<p>連續寫兩個不同屬性的字，魔法就有機會合體。試試看還有哪些配方！</p><div class="合磚">${組合表.map(k => { const 有 = S.合[k.鍵], 屬 = [...k.鍵]; return `<div class="合 ${有 ? '有' : ''}" style="--c:${k.色}"><b>${有 ? k.名 : '？？？'}</b><span>${有 ? 屬.join(' ＋ ') : `${屬[0]} ＋ ？`}</span>${有 ? `<small>${k.述}</small>` : ''}</div>`; }).join('')}</div>`;
-  const e = 開頁(`<div class="板 鑑"><div class="頂列"><h2>字靈圖鑑</h2><button id="回">回到標題</button></div><div class="數"><div><b>${收}<small>／${全}</small></b>收進圖鑑</div><div class="階3"><b>${數(3)}</b>金</div><div class="階2"><b>${數(2)}</b>銀</div><div class="階1"><b>${數(1)}</b>銅</div></div><div class="鈕列 分頁"><button id="頁字" class="${頁 === '字' ? '主' : ''}">字靈</button><button id="頁合" class="${頁 === '合' ? '主' : ''}">組合技　${合}／${組合表.length}</button></div>${頁 === '字' ? '<p>寫對就收進來。隔天再寫對升銀，再過三天寫對升金，魔法也會更強、更華麗。</p>' + 字頁() : 合頁()}</div>`);
-  e.scrollTop = 捲; e.querySelector('#回').onclick = () => { 音.響('鈕'); 標題(); }; for (const k of ['字', '合']) e.querySelector('#頁' + k).onclick = () => { 音.響('鈕'); 圖鑑頁(k); }; e.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { 音.響('發現'); 字卡(e, b.dataset.c); });
+  const 詞頁 = () => `<p>連著寫的兩個字，合起來是一個詞，就會放出兩倍威力的詞語魔法！例如先寫「火」，再寫「山」。</p>${詞.length ? `<div class="詞磚">${詞.sort((a, b) => S.詞[b] - S.詞[a]).map(w => `<button data-w="${w}">${w}${S.詞[w] > 1 ? `<small>×${S.詞[w]}</small>` : ''}</button>`).join('')}</div>` : '<p>還沒有收到詞語，快去試試看！</p>'}`;
+  const e = 開頁(`<div class="板 鑑"><div class="頂列"><h2>字靈圖鑑</h2><button id="回">回到標題</button></div><div class="數"><div><b>${收}<small>／${全}</small></b>收進圖鑑</div><div class="階3"><b>${數(3)}</b>金</div><div class="階2"><b>${數(2)}</b>銀</div><div class="階1"><b>${數(1)}</b>銅</div></div><div class="鈕列 分頁"><button id="頁字" class="${頁 === '字' ? '主' : ''}">字靈</button><button id="頁合" class="${頁 === '合' ? '主' : ''}">組合技　${合}／${組合表.length}</button><button id="頁詞" class="${頁 === '詞' ? '主' : ''}">詞語　${詞.length}</button></div>${頁 === '字' ? '<p>寫對就收進來。隔天再寫對升銀，再過三天寫對升金，魔法也會更強、更華麗。</p>' + 字頁() : 頁 === '詞' ? 詞頁() : 合頁()}</div>`);
+  e.scrollTop = 捲; e.querySelector('#回').onclick = () => { 音.響('鈕'); 標題(); }; e.querySelectorAll('[data-w]').forEach(b => b.onclick = () => 音.念(b.dataset.w, true)); for (const k of ['字', '合', '詞']) e.querySelector('#頁' + k).onclick = () => { 音.響('鈕'); 圖鑑頁(k); }; e.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { 音.響('發現'); 字卡(e, b.dataset.c); });
 }
 function 字卡(e, c) {
   const x = S.鑑[c], q = 材(c), A = 屬性表[q.屬], d = document.createElement('div'); d.className = '字卡'; const 下 = x.級 < 3 ? `${月日(加日(x.日, 鑑隔[x.級]))} 以後再寫對，就會升成${階名[x.級 + 1]}` : '已經是最高等級，永遠記住了！';

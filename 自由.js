@@ -1,19 +1,24 @@
 /* 自由寫字：想寫什麼國字就寫什麼。認字、判斷筆順、沒學過的字要變成什麼魔法。 */
-import { 認字, 載索引, 索引字, 預備 } from './認字.js?v=20270102091619';
-import { 寫字判定, 帶名, 長, 等分, 缺段, 可點 } from './筆順.js?v=20270102091619';
-import { 字魔法 } from './字魔法.js?v=20270102091619';
-import { 取字, 有字, 載字 } from './字.js?v=20270102091619';
-let 候選 = [], 擴 = {}; const 表 = {};
+import { 認字, 載索引, 索引字, 預備 } from './認字.js?v=20270102093137';
+import { 寫字判定, 帶名, 長, 等分, 缺段, 可點 } from './筆順.js?v=20270102093137';
+import { 字魔法 } from './字魔法.js?v=20270102093137';
+import { 取字, 有字, 載字 } from './字.js?v=20270102093137';
+let 候選 = [], 擴 = {}, 詞表 = {}; const 表 = {};
 export const 可自由 = () => 候選.length > 0;
 /* 載入認字索引、讀音、各章的招式（還沒玩到的章也能先用）。失敗就回到只用咒語卡 */
 export async function 載自由() {
   if (候選.length) return true;
   try {
-    擴 = await fetch('./資料/擴充音.json?v=20270102091619').then(r => r.json()).catch(() => ({}));
-    await Promise.all(Array.from({ length: 10 }, async (_, i) => { const d = (await import(`./資料/第${String(i + 1).padStart(2, '0')}章.js?v=20270102091619`)).default; for (const l of d.字.trim().split('\n')) { const [字, 音, 詞, 句, 屬, 形, 招, 述] = l.split('|'); 表[字] = { 字, 音, 詞: 詞.split(','), 句, 屬, 形, 招, 述 }; } }));
-    候選 = await 載索引('./資料/認字索引.json?v=20270102091619'); let i = 0; const 慢慢備 = () => { 預備(候選.slice(i, i += 60)); if (i < 候選.length) setTimeout(慢慢備, 30); }; 慢慢備(); return true;
+    擴 = await fetch('./資料/擴充音.json?v=20270102093137').then(r => r.json()).catch(() => ({}));
+    詞表 = await fetch('./資料/詞語.json').then(r => r.json()).catch(() => ({}));
+    await Promise.all(Array.from({ length: 10 }, async (_, i) => { const d = (await import(`./資料/第${String(i + 1).padStart(2, '0')}章.js?v=20270102093137`)).default; for (const l of d.字.trim().split('\n')) { const [字, 音, 詞, 句, 屬, 形, 招, 述] = l.split('|'); 表[字] = { 字, 音, 詞: 詞.split(','), 句, 屬, 形, 招, 述 }; } }));
+    候選 = await 載索引('./資料/認字索引.json?v=20270102093137'); let i = 0; const 慢慢備 = () => { 預備(候選.slice(i, i += 60)); if (i < 候選.length) setTimeout(慢慢備, 30); }; 慢慢備(); return true;
   } catch (e) { console.warn('認字資料載入失敗，改用咒語卡', e); 候選 = []; return false; }
 }
+/* 兩個字合起來是不是真的詞（教育部辭典） */
+export const 是詞 = (甲, 乙) => !!甲 && !!詞表[甲]?.includes(乙);
+/* 可以接在這個字後面、孩子學過或課本裡的字，用來給提示 */
+export const 接詞 = (甲, 知) => [...(詞表[甲] || '')].filter(c => 表[c] && (!知 || 知.has(c)));
 /* 國字編碼照部首排，用範圍就知道部首 → 屬性 */
 const 部 = [[0x6c34, 0x706a, '水'], [0x706b, 0x7229, '火'], [0x6728, 0x6b1f, '木'], [0x8278, 0x864d, '木'], [0x7af9, 0x7ccf, '木'], [0x91d1, 0x9576, '金'], [0x5200, 0x529a, '金'], [0x7389, 0x74db, '金'], [0x8c9d, 0x8d63, '金'], [0x571f, 0x58ea, '土'], [0x5c71, 0x5dda, '土'], [0x77f3, 0x7939, '土'], [0x7530, 0x7589, '土'], [0x51ab, 0x51de, '冰'], [0x96e8, 0x9751, '雷'], [0x98a8, 0x98db, '風'], [0x7fbd, 0x8000, '風'], [0x65e5, 0x66ef, '光'], [0x767d, 0x76ad, '光'], [0x8a00, 0x8c36, '聲'], [0x53e3, 0x56d6, '聲'], [0x97f3, 0x97ff, '聲'], [0x8033, 0x807e, '聲'], [0x5fc3, 0x6207, '心'], [0x529b, 0x52f8, '力'], [0x624b, 0x652e, '力'], [0x8db3, 0x8ea9, '力'], [0x866b, 0x8862, '獸'], [0x9b5a, 0x9e1e, '獸'], [0x72ac, 0x737b, '獸'], [0x99ac, 0x9ac9, '獸'], [0x725b, 0x72ab, '獸'], [0x8c55, 0x8c9c, '獸']];
 const 形列 = ['射', '落', '環', '升', '波'];
