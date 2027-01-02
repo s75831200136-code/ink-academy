@@ -34,6 +34,12 @@ export function 記錄(R, 字, 對, 今天, 型 = '默寫', 錯處 = null) {
   return it;
 }
 
+/* 字靈圖鑑：不看答案寫對才算。銅 → 隔 1 天以後 → 銀 → 再隔 3 天以後 → 金。回傳升到第幾級，沒升＝0 */
+export const 鑑隔 = [0, 1, 3];
+export function 升鑑(鑑, 字, 今天) { const x = 鑑[字]; if (!x) { 鑑[字] = { 級: 1, 日: 今天 }; return 1; } if (x.級 >= 3 || 差日(x.日, 今天) < 鑑隔[x.級]) return 0; x.級++; x.日 = 今天; return x.級; }
+/* 圖鑑上線前的舊存檔：照以前的紀錄補 */
+export const 補鑑 = (R, 發) => { const o = {}; for (const [c, x] of Object.entries(R.字)) if (x.ok > 0 && x.step !== null) o[c] = { 級: x.step >= 3 ? 3 : x.step === 2 || x.learned ? 2 : 1, 日: x.last || '2027-01-01' }; for (const [c, x] of Object.entries(發 || {})) if (x?.ok > 0 && !o[c]) o[c] = { 級: 1, 日: '2027-01-01' }; return o; };
+
 /* 距離考試幾天（沒設或已過＝null） */
 export const 倒數日 = (考試日, 今天) => { if (!考試日) return null; const n = 差日(今天, 考試日); return n < 0 ? null : n; };
 export const 考前衝刺 = (考試日, 今天) => { const n = 倒數日(考試日, 今天); return n !== null && n <= 7; };
