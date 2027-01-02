@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './three/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './three/jsm/libs/meshopt_decoder.module.js';
-import { 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102093137';
-import { 字魔法 } from './字魔法.js?v=20270102093137';
-import { 建氣勢 } from './氣勢.js?v=20270102093137';
+import { 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102104832';
+import { 字魔法 } from './字魔法.js?v=20270102104832';
+import { 建氣勢 } from './氣勢.js?v=20270102104832';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), 格 = 5, 眼 = 1.65, 夾 = (v, a, b) => Math.max(a, Math.min(b, v)), 隨 = (a, b) => a + Math.random() * (b - a);
 const 緩 = t => t * t * (3 - 2 * t), 衝出 = t => 1 - Math.pow(1 - t, 3);
@@ -23,7 +23,7 @@ function 跑補(dt) { const a = 補; 補 = []; for (const k of a) { k.t += dt; c
 async function 載(名) {
   if (倉[名]) return 倉[名];
   return 倉[名] = (async () => {
-    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102093137', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
+    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102104832', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
     內.add(g); 內.rotation.set(設.rx || 0, (設.yaw || 0) * Math.PI / 180, 設.rz || 0); 內.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(內), s = b.getSize(V()), k = 設.寬 ? 設.寬 / s.x : (設.高 || 1) / s.y, c = b.getCenter(V());
     內.scale.multiplyScalar(k); 內.position.set(-c.x * k, 設.中 ? -c.y * k : -b.min.y * k, -c.z * k); o.add(內);
@@ -45,7 +45,7 @@ function 遮(w, dx, dz, d) { const px = -dz / d, pz = dx / d; for (const s of [0
 function 裁(w) {
   const c = w.裁 ??= { x: 1e9, z: 0, a: 0 }; if (Math.hypot(玩.x - c.x, 玩.z - c.z) < .6 && Math.abs(玩.yaw - c.a) < .06) return; c.x = 玩.x; c.z = 玩.z; c.a = 玩.yaw; const fx = -Math.sin(玩.yaw), fz = -Math.cos(玩.yaw), 半 = Math.cos(Math.min(1.35, Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .2));
   w.群們 ??= (() => { const a = []; w.g.traverse(o => { if (o.isInstancedMesh && o.userData.全) a.push(o); }); return a; })();
-  for (const I of w.群們) { const { 全, 位 } = I.userData, A = I.instanceMatrix.array; let n = 0; for (let i = 0; i < 位.length; i++) { const dx = 位[i][0] - 玩.x, dz = 位[i][2] - 玩.z, d = Math.hypot(dx, dz); if (d > 9 && (d > 62 || ((dx + fx * 7) * fx + (dz + fz * 7) * fz) / Math.hypot(dx + fx * 7, dz + fz * 7) < 半 || (d > 14 && 位[i][1] < 2 && 遮(w, dx, dz, d)))) continue; A.set(全.subarray(i * 16, i * 16 + 16), n++ * 16); } I.count = n; I.visible = n > 0; I.instanceMatrix.needsUpdate = true; }
+  for (const I of w.群們) { const { 全, 位 } = I.userData, A = I.instanceMatrix.array; let n = 0; for (let i = 0; i < 位.length; i++) { const dx = 位[i][0] - 玩.x, dz = 位[i][2] - 玩.z, d = Math.hypot(dx, dz); if (d > 9 && (d > 96 || ((dx + fx * 7) * fx + (dz + fz * 7) * fz) / Math.hypot(dx + fx * 7, dz + fz * 7) < 半 || (d > 14 && 位[i][1] < 2 && 遮(w, dx, dz, d)))) continue; A.set(全.subarray(i * 16, i * 16 + 16), n++ * 16); } I.count = n; I.visible = n > 0; I.instanceMatrix.needsUpdate = true; }
 }
 
 /* ---------- 光點材質 ---------- */
