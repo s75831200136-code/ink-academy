@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './three/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './three/jsm/libs/meshopt_decoder.module.js';
-import { 學院, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102114725';
-import { 字魔法 } from './字魔法.js?v=20270102114725';
-import { 建氣勢 } from './氣勢.js?v=20270102114725';
+import { 學院, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102123045';
+import { 字魔法 } from './字魔法.js?v=20270102123045';
+import { 建氣勢 } from './氣勢.js?v=20270102123045';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), 格 = 5, 眼 = 1.65, 夾 = (v, a, b) => Math.max(a, Math.min(b, v)), 隨 = (a, b) => a + Math.random() * (b - a);
 const 緩 = t => t * t * (3 - 2 * t), 衝出 = t => 1 - Math.pow(1 - t, 3);
@@ -23,7 +23,7 @@ function 跑補(dt) { const a = 補; 補 = []; for (const k of a) { k.t += dt; c
 async function 載(名) {
   if (倉[名]) return 倉[名];
   return 倉[名] = (async () => {
-    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102114725', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
+    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102123045', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
     內.add(g); 內.rotation.set(設.rx || 0, (設.yaw || 0) * Math.PI / 180, 設.rz || 0); 內.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(內), s = b.getSize(V()), k = 設.寬 ? 設.寬 / s.x : (設.高 || 1) / s.y, c = b.getCenter(V());
     內.scale.multiplyScalar(k); 內.position.set(-c.x * k, 設.中 ? -c.y * k : -b.min.y * k, -c.z * k); o.add(內);
@@ -255,7 +255,7 @@ export async function 進場景(名, { 借道 = false } = {}) {
   S.add(g); R.compile(S, cam); 氣.暖(R, S, cam); const [sc, sr] = 在.S[0], [sx, sz] = 中(sc, sr); Object.assign(玩, { x: sx, z: sz + 1, yaw: 0, pitch: 0, mx: 0, my: 0 }); 狐.position.set(sx + 1.2, 0, sz - 1.6); 世.好 = true; return 世;
 }
 export const 醒來 = v => { if (世) 世.目醒 = v; };
-export const 移除物 = k => { const o = 世?.物[k]; if (o && !Array.isArray(o)) o.visible = false; };
+export const 移除物 = k => { const o = 世?.物[k]; if (o && !Array.isArray(o)) o.visible = false; if (k === 'T' && 世?.在.T) 世.擋.delete(世.在.T[0].join()); };
 export const 去格 = k => 世?.在[k]?.[0];
 /* 直接站到某格旁（讀檔續玩用） */
 export function 站(k, 退 = 1) { const p = 去格(k); if (!p) return; const [x, z] = 中(...p); let q = null; for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (走得(p[0] + dx * 退, p[1] + dz * 退)) { q = [p[0] + dx * 退, p[1] + dz * 退]; break; } q ??= p; const [a, b] = 中(...q); 玩.x = a; 玩.z = b; if (a !== x || b !== z) 玩.yaw = Math.atan2(-(x - a), -(z - b)); }
