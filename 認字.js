@@ -8,7 +8,7 @@
       多一筆、少一筆只會讓一部分點對不上，距離有上限，不會整個崩掉。
    4. 筆數差一點點扣一點分（連筆、少筆常見，所以扣得輕）。
    範本來自 資料/認字索引.json（約 2,300 字，先 載索引()），沒有索引時用 字庫。方向格第一次用到時算，距離場進了精比才算，都存在 快取 裡。 */
-import { 取字, 有字 } from './字.js?v=20270102160051';
+import { 取字, 有字 } from './字.js?v=20270102163754';
 
 const 快取 = new Map();
 /* ── 索引：資料/認字索引.json（工具/建認字索引.mjs 產生）。每個座標 1 個字元，共 Q 級，範圍 [低, 高] ── */
@@ -19,7 +19,7 @@ export const 解碼 = t => t.split(' ').map(s => { const o = []; for (let i = 0;
 let 索引 = null;
 export const 設索引 = j => { 索引 = j?.字 || j || null; 快取.clear(); };
 export const 索引字 = () => 索引 ? Object.keys(索引) : [];
-export async function 載索引(網址 = './資料/認字索引.json') { if (!索引) 設索引(await (await fetch(網址)).json()); return 索引字(); }
+export async function 載索引(網址 = './資料/認字索引.json') { if (!索引) { const r = await fetch(網址); if (!r.ok) throw new Error('認字索引 ' + r.status); const j = await r.json(); if (!(j?.字 && Object.keys(j.字).length > 100)) throw new Error('認字索引內容不對'); 設索引(j); } return 索引字(); }
 const 方 = 4;                              /* 走向分 4 個：橫、右下斜、豎、左下斜（用兩倍角，頭尾對調一樣） */
 const 粗格 = 8, 粗範 = 2.1;                 /* 方向格：[-2.1, 2.1] 切 8 格 */
 const 細格 = 32, 細範 = 2.3, 細寬 = 2 * 細範 / 細格;
