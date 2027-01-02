@@ -24,7 +24,7 @@ export function 響(名, k = 0) {
 }
 /* 真實音效：有專屬聲音的字（盾、補＝防禦和補心）。第一次點畫面後先在背景載好，沒載到就只用合成音 */
 const 字音 = { 虎: '虎', 龍: '龍', 火: '火', 馬: '馬', 牛: '牛', 羊: '羊', 兔: '兔', 蛇: '蛇', 魚: '魚', 猴: '猴', 雞: '雞', 豬: '豬', 鼠: '鼠', 象: '象', 狗: '狗', 犬: '狗', 牠: '狗', 貓: '貓', 咪: '貓', 盾: '盾', 補: '補' }, 樣 = {};
-async function 載字音() { for (const n of new Set(Object.values(字音))) { try { const r = await fetch('音/' + n + '.mp3?v=20270102125221'); if (r.ok) 樣[n] = await C.decodeAudioData(await r.arrayBuffer()); } catch { /* 離線或格式不支援：照用合成音 */ } } }
+async function 載字音() { for (const n of new Set(Object.values(字音))) { try { const r = await fetch('音/' + n + '.mp3?v=20270102131120'); if (r.ok) 樣[n] = await C.decodeAudioData(await r.arrayBuffer()); } catch { /* 離線或格式不支援：照用合成音 */ } } }
 export const 有字音 = c => !!樣[字音[c]];
 export function 字響(c, 量 = .9, t = 0) { const b = 樣[字音[c]]; if (!b || !C || !開.聲) return false; const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; g.gain.value = 量; s.connect(g); g.connect(效); s.start(C.currentTime + t); return true; }
 export const 屬響 = (a, k = 1) => { if (C && 開.聲) (屬音[a] || 屬音.光)(k); };

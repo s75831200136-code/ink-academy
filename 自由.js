@@ -1,19 +1,19 @@
 /* 自由寫字：想寫什麼國字就寫什麼。認字、判斷筆順、沒學過的字要變成什麼魔法。 */
-import { 認字, 載索引, 索引字, 預備 } from './認字.js?v=20270102125221';
-import { 寫字判定, 帶名, 長, 等分, 缺段, 可點 } from './筆順.js?v=20270102125221';
-import { 字魔法 } from './字魔法.js?v=20270102125221';
-import { 取字, 有字, 載字 } from './字.js?v=20270102125221';
-let 候選 = [], 擴 = {}, 詞表 = {}, 不薦 = new Set(); const 表 = {};
+import { 認字, 載索引, 索引字, 預備 } from './認字.js?v=20270102131120';
+import { 寫字判定, 帶名, 長, 等分, 缺段, 可點 } from './筆順.js?v=20270102131120';
+import { 字魔法 } from './字魔法.js?v=20270102131120';
+import { 取字, 有字, 載字 } from './字.js?v=20270102131120';
+let 候選 = [], 擴 = {}, 詞表 = {}, 不薦 = new Set('娼醅'); const 表 = {};
 export const 可自由 = () => 候選.length > 0;
 /* 載入認字索引、讀音、各章的招式（還沒玩到的章也能先用）。失敗就回到只用咒語卡 */
 export async function 載自由() {
   if (候選.length) return true;
   try {
-    擴 = await fetch('./資料/擴充音.json?v=20270102125221').then(r => r.json()).catch(() => ({}));
-    不薦 = new Set(await fetch('./資料/不推薦.json').then(r => r.json()).catch(() => []));
+    擴 = await fetch('./資料/擴充音.json?v=20270102131120').then(r => r.json()).catch(() => ({}));
+    for (const c of await fetch('./資料/不推薦.json').then(r => r.json()).catch(() => [])) 不薦.add(c);
     詞表 = await fetch('./資料/詞語.json').then(r => r.json()).catch(() => ({}));
-    await Promise.all(Array.from({ length: 10 }, async (_, i) => { const d = (await import(`./資料/第${String(i + 1).padStart(2, '0')}章.js?v=20270102125221`)).default; for (const l of d.字.trim().split('\n')) { const [字, 音, 詞, 句, 屬, 形, 招, 述] = l.split('|'); 表[字] = { 字, 音, 詞: 詞.split(','), 句, 屬, 形, 招, 述 }; } }));
-    候選 = await 載索引('./資料/認字索引.json?v=20270102125221'); let i = 0; const 慢慢備 = () => { 預備(候選.slice(i, i += 60)); if (i < 候選.length) setTimeout(慢慢備, 30); }; 慢慢備(); return true;
+    await Promise.all(Array.from({ length: 10 }, async (_, i) => { const d = (await import(`./資料/第${String(i + 1).padStart(2, '0')}章.js?v=20270102131120`)).default; for (const l of d.字.trim().split('\n')) { const [字, 音, 詞, 句, 屬, 形, 招, 述] = l.split('|'); 表[字] = { 字, 音, 詞: 詞.split(','), 句, 屬, 形, 招, 述 }; } }));
+    候選 = await 載索引('./資料/認字索引.json?v=20270102131120'); let i = 0; const 慢慢備 = () => { 預備(候選.slice(i, i += 60)); if (i < 候選.length) setTimeout(慢慢備, 30); }; 慢慢備(); return true;
   } catch (e) { console.warn('認字資料載入失敗，改用咒語卡', e); 候選 = []; return false; }
 }
 /* 兩個字合起來是不是真的詞（教育部辭典） */
@@ -35,14 +35,14 @@ export function 自由資(c, 屬列) {
 /* 不是每個字都用來攻擊：有的張開護盾（擋掉下一次沒答對的攻擊），有的補心。傷害只有一半 */
 const 防字 = new Set('衣裝圍柱團居反絡臣服膀站盾牆壁門傘甲護守擋防帽屋家房堡城殼罩'), 補字 = new Set('念愉春幸欣咪藥愛醫救休息睡笑');
 /* 吃的喝的：不打怪，全部變成自己的好處。正餐補心、甜的和飲料回魔、長力氣的張開護盾 */
-const 食 = { 補: '飯麵包餅粥湯鍋餃粽糕饅餐羹飽米麥穀糧食吃餵薯芋咖喝渴派酥鬆黍饈飧齋飩', 魔: '糖果桃莓蕉梨橘柿瓜葡萄檸檬茶汁甜蜜飲蘋柚棗椰啡嚐繽淇枇番李', 盾: '肉蛋豆參蔘奶酪菜蔬茄筍菇蔔蘿藕栗鮮養薑蒜蔥煎丸腸南餞' };
+const 食 = { 補: '飯麵包餅粥湯鍋餃粽糕饅餐羹飽米麥穀糧食吃餵薯咖喝渴派酥鬆黍饈飧齋飩', 魔: '糖果桃莓蕉梨橘瓜葡萄茶汁甜蜜飲蘋椰啡嚐繽淇枇番李', 盾: '肉蛋豆參奶酪菜蔬茄筍菇蔔蘿栗鮮養薑蒜蔥煎丸腸南餞' };
 export const 食用 = c => Object.keys(食).find(k => 食[k].includes(c)) || '';
 export const 用途 = c => 食用(c) || (防字.has(c) ? '盾' : 補字.has(c) ? '補' : '');
 /* 認字：回傳最像的幾個。只留字形檔載得到的 */
 export async function 認(筆們, 優先) { const r = 認字(筆們, 候選, { 優先 }); let a = r.map(x => x.字).filter((c, i) => !不薦.has(c) || (!i && r.確定)).slice(0, 4);   /* 不適合小孩的字，寫得很清楚才認，不主動列出來 */
   /* 寫得太扁或太窄：拉回差不多方正再認一次，兩邊的候選都列 */
   if (!r.確定) { const x = 筆們.flat().map(p => p[0]), y = 筆們.flat().map(p => p[1]), w = Math.max(...x) - Math.min(...x), h = Math.max(...y) - Math.min(...y); if (w > 120 && h > 120 && Math.max(w / h, h / w) > 1.15) { const b = 認字(筆們.map(s => s.map(([p, q]) => [p, q * w / h])), 候選, { 優先 }).map(x => x.字).filter(c => !不薦.has(c)).slice(0, 3); a = [...new Set([a[0], b[0], a[1], b[1], a[2], b[2]].filter(Boolean))].slice(0, 5); } } /* 認不準：學過的字裡最像的也列進來，讓他自己選 */ if (!r.確定 && 優先?.length) { const 學 = new Set(優先), x = 認字(筆們, 候選.filter(c => 學.has(c)))[0]?.字; if (x && !a.includes(x)) a = [...a.slice(0, 4), x]; }
-  await 載字(a).catch(() => { }); const b = a.filter(有字); return { 字們: b, 確定: r.確定 && b[0] === r.第一 }; }
+  await 載字(a).catch(() => { }); const b = a.filter((c, i) => 有字(c) && (!不薦.has(c) || (!i && r.確定))); return { 字們: b, 確定: r.確定 && b[0] === r.第一 }; }
 /* 判斷筆順。自由寫的字大小、位置隨意，先對齊到標準字的框，再一筆一筆交給同一套判定 */
 export function 評(c, 筆們) {
   const r = 評筆數(c, 筆們);
