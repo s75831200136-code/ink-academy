@@ -1,21 +1,21 @@
 /* 墨光學院：流程、戰鬥、教學、介面。畫面在 畫面3D.js，題目在 題目.js，排程在 複習.js */
-import { 合音 } from './詞表.js?v=20270102133609';
-import * as 畫 from './畫面3D.js?v=20270102133609';
-import * as 音 from './音效.js?v=20270102133609';
-import { 場景表, 學院, 模型表, 屬性表, 具表, 找場景 } from './世界.js?v=20270102133609';
-import { 機關表 } from './機關.js?v=20270102133609';
-import { 讀檔, 存檔, 新檔, 探索進度, 對應步, 存小, 讀小 } from './存檔.js?v=20270102133609';
-import { 日, 加日, 記錄, 挑題, 首領題, 洗牌, 升鑑 } from './複習.js?v=20270102133609';
-import { 載字, 載擴充表, 有字, 取字, 字圖, 注音, 未校 } from './字.js?v=20270102133609';
-import { 填 } from './題目.js?v=20270102133609';
-import { 圖鑑頁, 階名 } from './圖鑑.js?v=20270102133609';
-import { 查合, 可接 } from './組合.js?v=20270102133609';
-import { 寫字板 } from './寫字板.js?v=20270102133609';
-import { 筆名 } from './筆順.js?v=20270102133609';
-import { 課本版, 課本單元 } from './資料/課本.js?v=20270102133609';
-import { 字魔法 } from './字魔法.js?v=20270102133609';
-import { 載自由, 可自由, 自由資, 認, 評, 用途, 食用, 是詞, 接詞, 接音 } from './自由.js?v=20270102133609';
-import { 家長頁, 練習頁, 練這些 } from './家長.js?v=20270102133609';
+import { 合音 } from './詞表.js?v=20270102134557';
+import * as 畫 from './畫面3D.js?v=20270102134557';
+import * as 音 from './音效.js?v=20270102134557';
+import { 場景表, 學院, 模型表, 屬性表, 具表, 找場景 } from './世界.js?v=20270102134557';
+import { 機關表 } from './機關.js?v=20270102134557';
+import { 讀檔, 存檔, 新檔, 探索進度, 對應步, 存小, 讀小 } from './存檔.js?v=20270102134557';
+import { 日, 加日, 記錄, 挑題, 首領題, 洗牌, 升鑑 } from './複習.js?v=20270102134557';
+import { 載字, 載擴充表, 有字, 取字, 字圖, 注音, 未校 } from './字.js?v=20270102134557';
+import { 填 } from './題目.js?v=20270102134557';
+import { 圖鑑頁, 階名 } from './圖鑑.js?v=20270102134557';
+import { 查合, 可接 } from './組合.js?v=20270102134557';
+import { 寫字板 } from './寫字板.js?v=20270102134557';
+import { 筆名 } from './筆順.js?v=20270102134557';
+import { 課本版, 課本單元 } from './資料/課本.js?v=20270102134557';
+import { 字魔法 } from './字魔法.js?v=20270102134557';
+import { 載自由, 可自由, 自由資, 認, 評, 用途, 食用, 是詞, 接詞, 接音 } from './自由.js?v=20270102134557';
+import { 家長頁, 練習頁, 練這些 } from './家長.js?v=20270102134557';
 
 const 參 = new URLSearchParams(location.search), 測 = 參.has('test'), 自動 = 測 && 參.has('auto');
 const 正式章 = 1; /* 上線到第幾章 */ export const 可玩章 = 測 && +參.get('open') || 正式章, 總章 = 10;
@@ -28,7 +28,7 @@ addEventListener('error', () => 計.例外++); addEventListener('unhandledreject
 
 /* ---------- 章節資料 ---------- */
 export const 章們 = {}; const 字表 = {}; let 擴 = {};
-export async function 載章(n) { if (章們[n]) return 章們[n]; const d = (await import(`./資料/第${String(n).padStart(2, '0')}章.js?v=20270102133609`)).default; d.表 = d.字.trim().split('\n').map(l => { const [字, 音2, 詞, 句, 屬, 形, 招, 述] = l.split('|'); return 字表[字] = { 字, 音: 音2, 詞: 詞.split(','), 句, 屬, 形, 招, 述, 章: n }; }); return 章們[n] = d; }
+export async function 載章(n) { if (章們[n]) return 章們[n]; const d = (await import(`./資料/第${String(n).padStart(2, '0')}章.js?v=20270102134557`)).default; d.表 = d.字.trim().split('\n').map(l => { const [字, 音2, 詞, 句, 屬, 形, 招, 述] = l.split('|'); return 字表[字] = { 字, 音: 音2, 詞: 詞.split(','), 句, 屬, 形, 招, 述, 章: n }; }); return 章們[n] = d; }
 let 練 = false; const 屬列 = Object.keys(屬性表), 形列 = ['射', '升', '落', '環', '波', '召', '盾'];
 /* 專屬魔法的屬性、招名（內建字沿用各章寫好的） */
 const 專 = c => { const m = 字魔法[c], o = {}; if (m) for (const k of ['屬', '形', '招', '述']) if (m[k]) o[k] = m[k]; return o; };
@@ -51,7 +51,7 @@ const 冒險學 = c => { const b = 字表[c]; if (!b) return false; const g = �
 const 險學 = c => { S.險 ??= []; if (!S.險.includes(c)) S.險.push(c); };
 const 可出題 = c => 有字(c) && 資(c) && (!字表[c] || (課字們(c).length && 定音(c) === 字表[c].音) || 冒險學(c));
 export const 可用 = () => S.教過.filter(可出題);
-export async function 載課本() { const c = [...new Set([...S.家長.單元.flatMap(u => u.字.map(x => x.字)), ...S.教過.filter(x => !字表[x]), ...Object.keys(S.發).filter(x => S.發[x]?.錯), ...(S.進.補寫中 ? [S.進.補寫中] : []), ...(S.進.戰?.待 || []).map(x => x.字), ...[S.進.前?.字, ...Object.values(S.進.碑 || {}).flatMap(w => [...w]), ...(S.進.大招?.詞 || S.進.大備?.詞 || '')].filter(x => /^\p{Script=Han}$/u.test(x))])]; if (!c.length) return; await 載字(c); if (!Object.keys(擴).length) 擴 = await fetch('./資料/擴充音.json?v=20270102133609').then(r => r.ok ? r.json() : {}).catch(() => ({})); }
+export async function 載課本() { const c = [...new Set([...S.家長.單元.flatMap(u => u.字.map(x => x.字)), ...S.教過.filter(x => !字表[x]), ...Object.keys(S.發).filter(x => S.發[x]?.錯), ...(S.進.補寫中 ? [S.進.補寫中] : []), ...(S.進.戰?.待 || []).map(x => x.字), ...[S.進.前?.字, ...Object.values(S.進.碑 || {}).flatMap(w => [...w]), ...(S.進.大招?.詞 || S.進.大備?.詞 || '')].filter(x => /^\p{Script=Han}$/u.test(x))])]; if (!c.length) return; await 載字(c); if (!Object.keys(擴).length) 擴 = await fetch('./資料/擴充音.json?v=20270102134557').then(r => r.ok ? r.json() : {}).catch(() => ({})); }
 /* 考試範圍的字（家長勾的單元；沒勾＝全部教過的） */
 export const 範圍字 = () => { const o = []; for (const k of S.家長.範圍) { if (k.startsWith('課:')) { const u = S.家長.單元.find(x => x.名 === k.slice(2)); if (u) o.push(...u.字.map(x => x.字).filter(c => !課待(c))); } else { const [a, b] = k.split('-').map(Number); if (章們[a]?.關[b - 1]) o.push(...章們[a].關[b - 1].字); } } return [...new Set(o)].filter(c => 有字(c) && 資(c)); };
 /* 課本裡還沒在遊戲寫過的字（學校教過了，直接考；寫錯才教） */
@@ -348,7 +348,7 @@ let 搖歸零 = () => { };
 function 接操作() {
   const j = $('#搖'), n = j.querySelector('i'); let id = null; const 動 = e => { const r = j.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1, l = Math.max(1, Math.hypot(x, y)); 畫.玩.mx = x / l; 畫.玩.my = -y / l; n.style.transform = `translate(${x / l * 42}px,${y / l * 42}px)`; }; 搖歸零 = () => { id = null; 畫.玩.mx = 畫.玩.my = 0; n.style.transform = ''; };
   j.addEventListener('pointerdown', e => { id = e.pointerId; try { j.setPointerCapture(id); } catch { } 動(e); }); j.addEventListener('pointermove', e => e.pointerId === id && 動(e)); for (const t of ['pointerup', 'pointercancel']) j.addEventListener(t, e => e.pointerId === id && 搖歸零());
-  const c = $('#景'); let v = null; c.addEventListener('pointerdown', e => { v = [e.pointerId, e.clientX, e.clientY]; try { c.setPointerCapture(e.pointerId); } catch { } }); c.addEventListener('pointermove', e => { if (!v || v[0] !== e.pointerId) return; 畫.轉頭(-(e.clientX - v[1]) * .0042, -(e.clientY - v[2]) * .0032); v[1] = e.clientX; v[2] = e.clientY; }); for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, () => v = null);
+  const c = $('#景'); let v = null; c.addEventListener('pointerdown', e => { v = [e.pointerId, e.clientX, e.clientY]; try { c.setPointerCapture(e.pointerId); } catch { } }); c.addEventListener('pointermove', e => { if (!v || v[0] !== e.pointerId) return; /* 往哪滑就看哪（使用者 2027-01-02） */ 畫.轉頭((e.clientX - v[1]) * .0042, (e.clientY - v[2]) * .0032); v[1] = e.clientX; v[2] = e.clientY; }); for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, () => v = null);
   const K = {}; const 鍵 = () => { 畫.玩.mx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0); 畫.玩.my = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0); }; addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; K[e.code] = 1; 鍵(); }); addEventListener('keyup', e => { K[e.code] = 0; 鍵(); });
   $('#寫鈕').onclick = () => { 音.響('鈕'); 野寫(); }; $('#圖小').onclick = 展圖; $('#帶路').onclick = () => { 音.響('鈕'); if (野?.家) { 野.導 = null; 導覽(null, true); } else 畫.自走(); }; addEventListener('resize', () => { 畫.尺寸(); if (!$('#寫').hidden) { 讓位(); 量板(); } }); for (const t of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(t, e => e.preventDefault()); addEventListener('touchmove', e => { if (!e.target.closest('#紙頁')) e.preventDefault(); }, { passive: false });
   addEventListener('pointerdown', () => { 音.解鎖(); }, { capture: true }); let t0 = Date.now(); setInterval(() => { const t = Date.now(), d = (t - t0) / 1000; t0 = t; if (!document.hidden && d < 15 && S && !$('#頂').hidden) { S.秒 += d; const x = S.R.每日[今天()] ??= { n: 0, ok: 0, 秒: 0 }; x.秒 = (x.秒 || 0) + d; if (S.進.步 || S.進.計) S.進.秒 = (S.進.秒 || 0) + d; } }, 5000); addEventListener('pagehide', () => S && 存()); document.addEventListener('visibilitychange', () => { if (document.hidden) { S && 存(); 音.靜(); 搖歸零(); } });
