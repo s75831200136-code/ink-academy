@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './three/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './three/jsm/libs/meshopt_decoder.module.js';
-import { 學院, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102134557';
-import { 字魔法 } from './字魔法.js?v=20270102134557';
-import { 建氣勢 } from './氣勢.js?v=20270102134557';
+import { 學院, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102140229';
+import { 字魔法 } from './字魔法.js?v=20270102140229';
+import { 詞演 } from './詞魔法.js?v=20270102140229';
+import { 建氣勢 } from './氣勢.js?v=20270102140229';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), 格 = 5, 眼 = 1.65, 夾 = (v, a, b) => Math.max(a, Math.min(b, v)), 隨 = (a, b) => a + Math.random() * (b - a);
 const 緩 = t => t * t * (3 - 2 * t), 衝出 = t => 1 - Math.pow(1 - t, 3);
@@ -23,7 +24,7 @@ function 跑補(dt) { const a = 補; 補 = []; for (const k of a) { k.t += dt; c
 async function 載(名) {
   if (倉[名]) return 倉[名];
   return 倉[名] = (async () => {
-    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102134557', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
+    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102140229', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
     內.add(g); 內.rotation.set(設.rx || 0, (設.yaw || 0) * Math.PI / 180, 設.rz || 0); 內.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(內), s = b.getSize(V()), k = 設.寬 ? 設.寬 / s.x : (設.高 || 1) / s.y, c = b.getCenter(V());
     內.scale.multiplyScalar(k); 內.position.set(-c.x * k, 設.中 ? -c.y * k : -b.min.y * k, -c.z * k); o.add(內);
@@ -326,8 +327,9 @@ export function 爆點(p, 色, n = 80, 速 = 4, 命 = 1, 重 = 2) { const o = �
 const 點數 = g => { let n = 0; g.traverse(o => { if (o.isPoints) n += o.geometry.attributes.position?.count || 0; }); return n; };
 function 字圖(描, 色) { const t = 畫布圖(512, 512, c => { c.save(); c.scale(.5, -.5); c.translate(0, -900); c.shadowColor = 色; c.shadowBlur = 26; c.fillStyle = '#fff'; for (const s of 描) c.fill(new Path2D(s)); c.restore(); }); return t; }
 /* 寫完的字飛出去，變成那個字的魔法。級 0~3；回傳打中時 resolve，第二段演完另外 await 完 */
-export function 施法(E, { 字: 寫的, 描, 屬, 形, 級, 大招, 階 = 0 }) {
-  const 專 = 字魔法[寫的], 具 = 專?.演 ? null : 專?.具 || 具表[寫的], A = { ...(屬性表[屬] || 屬性表.光), ...(具 ? { 染: .08, 亮: 1.5, 加: 0, 直: 0, 倍: 1, ...具 } : {}) }, 色 = new THREE.Color(A.色), 量 = [.55, 1, 1.5, 2.2][級] * (大招 ? 1.5 : 1), 心 = E ? 敵心(E) : 前方(5), 底 = V(心.x, 0, 心.z), fx = new THREE.Group(); fx.userData.魔法 = true; S.add(fx);
+export function 施法(E, { 字: 寫的, 描, 屬, 形, 級, 大招, 階 = 0, 詞 = '' }) {
+  const 專 = 詞 ? { 演: 詞演(詞) } : 字魔法[寫的],   /* 詞＝兩字詞語的專屬大招 */
+    具 = 專?.演 ? null : 專?.具 || 具表[寫的], A = { ...(屬性表[屬] || 屬性表.光), ...(具 ? { 染: .08, 亮: 1.5, 加: 0, 直: 0, 倍: 1, ...具 } : {}) }, 色 = new THREE.Color(A.色), 量 = [.55, 1, 1.5, 2.2][級] * (大招 ? 1.5 : 1), 心 = E ? 敵心(E) : 前方(5), 底 = V(心.x, 0, 心.z), fx = new THREE.Group(); fx.userData.魔法 = true; S.add(fx);
   const 前 = V(0, 0, -1).applyQuaternion(cam.quaternion), 右 = V(1, 0, 0).applyQuaternion(cam.quaternion), 距離 = Math.hypot(心.x - 玩.x, 心.z - 玩.z), 倍 = E ? 夾(距離 / 4.4, 1, 1.55) : 1, 起 = cam.position.clone().addScaledVector(前, 2 * 倍).add(V(0, .05, 0)); 鏡.目 = 倍; 氣.起(起, A.色, A.色2 || '#ffffff', [.45, .7, 1, 1.35][級] * (大招 ? 1.35 : 1), E ? 夾(E.高 / 2.6, .8, 1.5) : .9, !!大招, 級 ? 階 : 0); let 頭下 = true;
   const 圖 = 字圖(描, A.色), 字 = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: 圖, color: 色.clone().multiplyScalar(2.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false })); 字.position.copy(起); 字.quaternion.copy(cam.quaternion); fx.add(字);
   const 燈 = new THREE.PointLight(色, 0, 26, 1.4); 燈.position.copy(心).addScaledVector(前, -1.5); fx.add(燈);
