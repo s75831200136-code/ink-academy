@@ -72,10 +72,10 @@ textarea,input,select{font:18px var(--體);color:#1b2338;background:#fbf5e6;bord
   #鑑訊 .靈{width:44px;height:44px;font-size:29px}
 }
 #院圖 b{color:var(--金);font:700 24px var(--楷)}.左手 #院圖{left:auto;right:calc(156px + env(safe-area-inset-right))}
-/* 書海地圖展開時，旁白留在另一側。 */
+/* 地圖展開時，旁白留在另一側。 */
 @media(orientation:landscape) and (min-width:1060px){
-  #院圖[data-chapter="2"]:not([hidden])~#旁話{left:64%;max-width:29vw}
-  .左手 #院圖[data-chapter="2"]:not([hidden])~#旁話{left:36%}
+  #院圖:not([hidden])~#旁話{left:64%;max-width:29vw}
+  .左手 #院圖:not([hidden])~#旁話{left:36%}
 }
 .路線{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.路線 button{padding:5px;font-size:16px;min-width:76px}
 #看{max-width:52vw;background:#16233aeb;color:#ffe9ac;border-color:#e5bf78;bottom:148px}
@@ -90,3 +90,7 @@ textarea,input,select{font:18px var(--體);color:#1b2338;background:#fbf5e6;bord
 /* 大字幕不壓到兩旁的圖鑑小卡、小地圖；直式左手時小地圖在血條下面 */
 @media(orientation:landscape){#字幕{padding:0 160px;top:max(15%,calc(156px + env(safe-area-inset-top)))}}
 @media(orientation:portrait){#字幕{padding:0 160px;font-size:44px}.左手 #圖小{top:calc(84px + env(safe-area-inset-top))}.左手 #鑑訊{top:calc(314px + env(safe-area-inset-top))}}
+/* 首領血條的名字和弱點墊深色底，後面是亮的鐘面也看得清楚 */
+#敵條 b,#敵條 .弱{background:#0e1426b8;border-radius:8px;padding:1px 8px}
+@media(max-width:900px){#敵條 .弱{width:max-content;margin:2px auto 3px}}
+#心 em{font:700 21px/22px var(--體);color:#fff;text-shadow:0 1px 4px #000;margin-left:4px}

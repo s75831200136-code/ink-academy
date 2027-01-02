@@ -1,9 +1,9 @@
 /* 寫字板：示範、描寫、默寫。手指或 Apple Pencil 直接寫。 */
-import { 寫字判定, 長, 等分, 帶名 } from './筆順.js?v=20270103002138';
-import { 取字 } from './字.js?v=20270103002138';
-import { 洗牌 } from './複習.js?v=20270103002138';
-import { 響 } from './音效.js?v=20270103002138';
-import { 停, 魔杖指, 刻 } from './畫面3D.js?v=20270103002138';
+import { 寫字判定, 長, 等分, 帶名 } from './筆順.js?v=20270103024411';
+import { 取字 } from './字.js?v=20270103024411';
+import { 洗牌 } from './複習.js?v=20270103024411';
+import { 響 } from './音效.js?v=20270103024411';
+import { 停, 魔杖指, 刻 } from './畫面3D.js?v=20270103024411';
 const N = 1024, 夾 = (v, a, b) => Math.max(a, Math.min(b, v));
 export class 寫字板 {
   constructor(cv, 說) {
