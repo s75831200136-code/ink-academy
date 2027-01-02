@@ -1,18 +1,18 @@
 /* 自由寫字：想寫什麼國字就寫什麼。認字、判斷筆順、沒學過的字要變成什麼魔法。 */
-import { 認字, 載索引, 索引字, 預備 } from './認字.js?v=20270102104832';
-import { 寫字判定, 帶名, 長, 等分, 缺段, 可點 } from './筆順.js?v=20270102104832';
-import { 字魔法 } from './字魔法.js?v=20270102104832';
-import { 取字, 有字, 載字 } from './字.js?v=20270102104832';
+import { 認字, 載索引, 索引字, 預備 } from './認字.js?v=20270102114725';
+import { 寫字判定, 帶名, 長, 等分, 缺段, 可點 } from './筆順.js?v=20270102114725';
+import { 字魔法 } from './字魔法.js?v=20270102114725';
+import { 取字, 有字, 載字 } from './字.js?v=20270102114725';
 let 候選 = [], 擴 = {}, 詞表 = {}; const 表 = {};
 export const 可自由 = () => 候選.length > 0;
 /* 載入認字索引、讀音、各章的招式（還沒玩到的章也能先用）。失敗就回到只用咒語卡 */
 export async function 載自由() {
   if (候選.length) return true;
   try {
-    擴 = await fetch('./資料/擴充音.json?v=20270102104832').then(r => r.json()).catch(() => ({}));
+    擴 = await fetch('./資料/擴充音.json?v=20270102114725').then(r => r.json()).catch(() => ({}));
     詞表 = await fetch('./資料/詞語.json').then(r => r.json()).catch(() => ({}));
-    await Promise.all(Array.from({ length: 10 }, async (_, i) => { const d = (await import(`./資料/第${String(i + 1).padStart(2, '0')}章.js?v=20270102104832`)).default; for (const l of d.字.trim().split('\n')) { const [字, 音, 詞, 句, 屬, 形, 招, 述] = l.split('|'); 表[字] = { 字, 音, 詞: 詞.split(','), 句, 屬, 形, 招, 述 }; } }));
-    候選 = await 載索引('./資料/認字索引.json?v=20270102104832'); let i = 0; const 慢慢備 = () => { 預備(候選.slice(i, i += 60)); if (i < 候選.length) setTimeout(慢慢備, 30); }; 慢慢備(); return true;
+    await Promise.all(Array.from({ length: 10 }, async (_, i) => { const d = (await import(`./資料/第${String(i + 1).padStart(2, '0')}章.js?v=20270102114725`)).default; for (const l of d.字.trim().split('\n')) { const [字, 音, 詞, 句, 屬, 形, 招, 述] = l.split('|'); 表[字] = { 字, 音, 詞: 詞.split(','), 句, 屬, 形, 招, 述 }; } }));
+    候選 = await 載索引('./資料/認字索引.json?v=20270102114725'); let i = 0; const 慢慢備 = () => { 預備(候選.slice(i, i += 60)); if (i < 候選.length) setTimeout(慢慢備, 30); }; 慢慢備(); return true;
   } catch (e) { console.warn('認字資料載入失敗，改用咒語卡', e); 候選 = []; return false; }
 }
 /* 兩個字合起來是不是真的詞（教育部辭典） */
@@ -41,7 +41,14 @@ export async function 認(筆們, 優先) { const r = 認字(筆們, 候選, { �
   await 載字(a).catch(() => { }); const b = a.filter(有字); return { 字們: b, 確定: r.確定 && b[0] === r.第一 }; }
 /* 判斷筆順。自由寫的字大小、位置隨意，先對齊到標準字的框，再一筆一筆交給同一套判定 */
 export function 評(c, 筆們) {
-  const r = 評一次(c, 筆們), n = 取字(c).m.length, 差 = 筆們.length - n; if (r.對 || !差) return r;
+  const r = 評筆數(c, 筆們);
+  if (!r.對 && r.筆數提示 && !r.錯處.includes(r.筆數提示)) r.錯處 += '。' + r.筆數提示;
+  return r;
+}
+function 評筆數(c, 筆們) {
+  const r = 評一次(c, 筆們), n = 取字(c).m.length, 差 = 筆們.length - n;
+  /* 分寫的橫和撇已經逐段驗過，後面若寫錯，保留真正的錯處。 */
+  if (r.對 || !差 || r.分寫 && 差 === 1) return r;
   /* 筆數不對：找出是多了哪一筆、少了哪一筆，找不到就只說多或少 */
   if (差 === 1) { const k = 筆們.findIndex((_, i) => 評一次(c, 筆們.filter((_, j) => j !== i)).對); return { ...r, 錯處: k >= 0 ? `第 ${k + 1} 筆是多寫的` : '多寫了一筆' }; }
   if (差 === -1 && /連在一起/.test(r.錯處)) { const 連 = +r.錯處.match(/第 (\d+)/)[1] - 1, a = 合度(接(取字(c).m, 連), 筆們), b = Math.min(...取字(c).m.map((_, i) => 合度(取字(c).m.filter((_, j) => j !== i), 筆們))); if (a < b) return r; }   /* 真的是兩筆接起來才說連筆；更像少寫一筆就照少一筆說 */
@@ -67,7 +74,7 @@ function 評一次(c, 筆們) {
   const j = new 寫字判定(d.m, { 寬鬆: 1.2, 折: d.折 }); let 因 = '';
   for (const p of 筆們) {
     if (j.完成) { 因 ||= '多寫了一筆'; break; } const q = (長(p) < 14 ? [p[0]] : p).map(([x, y]) => [(x - A.x) * k + B.x, (y - A.y) * k + B.y]), r = j.交(q); if (r.好 && !r.退) continue;
-    if (!r.好 && !r.不計 && r.因 === '形狀' && !r.亂畫 && !r.重 && j.錯.形狀 <= 1 && 只偏位(j, q, j.i)) { j.寫.push(q); j.i++; j.本筆錯 = 0; continue; }   /* 已經寫完的字不能回頭改，位置差一點允許一次 */
+    if (!r.好 && !r.退 && !r.不計 && r.因 === '形狀' && !r.亂畫 && !r.重 && j.錯.形狀 <= 1 && 只偏位(j, q, j.i)) { j.寫.push(q); j.i++; j.本筆錯 = 0; continue; }   /* 已經寫完的字不能回頭改，位置差一點允許一次 */
     const i = r.第 ?? j.i; 因 ||= j.錯處 || (r.不計 ? `第 ${i + 1} 筆寫得太短或重疊了` : `第 ${i + 1} 筆${d.m[i] ? 帶名(d.m[i]) : ''}不對`); break;
   }
   if (!因 && !j.完成) 因 = `少了第 ${j.i + 1} 筆${帶名(d.m[j.i])}`;

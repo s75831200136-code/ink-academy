@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './three/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './three/jsm/libs/meshopt_decoder.module.js';
-import { 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102104832';
-import { 字魔法 } from './字魔法.js?v=20270102104832';
-import { 建氣勢 } from './氣勢.js?v=20270102104832';
+import { 學院, 場景表, 模型表, 屬性表, 具表 } from './世界.js?v=20270102114725';
+import { 字魔法 } from './字魔法.js?v=20270102114725';
+import { 建氣勢 } from './氣勢.js?v=20270102114725';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), 格 = 5, 眼 = 1.65, 夾 = (v, a, b) => Math.max(a, Math.min(b, v)), 隨 = (a, b) => a + Math.random() * (b - a);
 const 緩 = t => t * t * (3 - 2 * t), 衝出 = t => 1 - Math.pow(1 - t, 3);
@@ -23,7 +23,7 @@ function 跑補(dt) { const a = 補; 補 = []; for (const k of a) { k.t += dt; c
 async function 載(名) {
   if (倉[名]) return 倉[名];
   return 倉[名] = (async () => {
-    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102104832', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
+    const g = (await 讀.loadAsync(new URL('./模型/' + 名 + '.glb?v=20270102114725', import.meta.url).href)).scene, 設 = 模型表[名] || {}, o = new THREE.Group(), 內 = new THREE.Group();
     內.add(g); 內.rotation.set(設.rx || 0, (設.yaw || 0) * Math.PI / 180, 設.rz || 0); 內.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(內), s = b.getSize(V()), k = 設.寬 ? 設.寬 / s.x : (設.高 || 1) / s.y, c = b.getCenter(V());
     內.scale.multiplyScalar(k); 內.position.set(-c.x * k, 設.中 ? -c.y * k : -b.min.y * k, -c.z * k); o.add(內);
@@ -36,16 +36,29 @@ async function 放(名) { const o = (await 載(名)).clone(true); o.userData = {
 /* 同一模型大量重複：合成 InstancedMesh */
 async function 群放(名, 位) {
   const src = await 載(名), g = new THREE.Group(); if (!位.length) return g; src.updateMatrixWorld(true); const M = new THREE.Matrix4(), T = new THREE.Object3D();
-  src.traverse(m => { if (!m.isMesh) return; const I = new THREE.InstancedMesh(m.geometry, m.material, 位.length); 位.forEach(([x, y, z, r = 0, s = 1], i) => { T.position.set(x, y, z); T.rotation.set(0, r, 0); T.scale.setScalar(s); T.updateMatrix(); I.setMatrixAt(i, M.multiplyMatrices(T.matrix, m.matrixWorld)); }); I.frustumCulled = false; I.userData.全 = I.instanceMatrix.array.slice(); I.userData.位 = 位; g.add(I); });
+  src.traverse(m => { if (!m.isMesh) return; const I = new THREE.InstancedMesh(m.geometry, m.material, 位.length); 位.forEach(([x, y, z, r = 0, s = 1], i) => { T.position.set(x, y, z); T.rotation.set(0, r, 0); T.scale.setScalar(s); T.updateMatrix(); I.setMatrixAt(i, M.multiplyMatrices(T.matrix, m.matrixWorld)); }); I.frustumCulled = false; I.userData.全 = I.instanceMatrix.array.slice(); I.userData.位 = 位; I.userData.型 = 名; g.add(I); });
   return g;
 }
 /* 地圖變大後，只畫鏡頭前面和身邊的牆、地板、燈：轉頭或走動才重排一次，iPad 才順 */
 /* 中間隔著實心的牆塊就看不到（牆都一樣高）。從中間到兩邊五條線全被擋才算，擦到邊的不算擋 */
 function 遮(w, dx, dz, d) { const px = -dz / d, pz = dx / d; for (const s of [0, 1.8, -1.8, 3.3, -3.3]) { let 通 = true; for (let t = 2; t < d - 4; t += .9) { const k = t / d, x = 玩.x + (dx + px * s) * k, z = 玩.z + (dz + pz * s) * k; const c = Math.round(x / 格), r = Math.round(z / 格); if (!w.有(c, r) && Math.abs(x / 格 - c) < .4 && Math.abs(z / 格 - r) < .4) { 通 = false; break; } } if (通) return false; } return true; }
 function 裁(w) {
-  const c = w.裁 ??= { x: 1e9, z: 0, a: 0 }; if (Math.hypot(玩.x - c.x, 玩.z - c.z) < .6 && Math.abs(玩.yaw - c.a) < .06) return; c.x = 玩.x; c.z = 玩.z; c.a = 玩.yaw; const fx = -Math.sin(玩.yaw), fz = -Math.cos(玩.yaw), 半 = Math.cos(Math.min(1.35, Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .2));
+  const 魔法 = S.children.some(o => o.userData.魔法), c = w.裁 ??= { x: 1e9, z: 0, a: 0 }; if (c.魔法 === 魔法 && c.寬 === W && Math.hypot(玩.x - c.x, 玩.z - c.z) < .6 && Math.abs(玩.yaw - c.a) < .06) return; c.魔法 = 魔法; c.寬 = W; c.x = 玩.x; c.z = 玩.z; c.a = 玩.yaw; const fx = -Math.sin(玩.yaw), fz = -Math.cos(玩.yaw), 半 = Math.cos(Math.min(1.35, Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .2));
   w.群們 ??= (() => { const a = []; w.g.traverse(o => { if (o.isInstancedMesh && o.userData.全) a.push(o); }); return a; })();
-  for (const I of w.群們) { const { 全, 位 } = I.userData, A = I.instanceMatrix.array; let n = 0; for (let i = 0; i < 位.length; i++) { const dx = 位[i][0] - 玩.x, dz = 位[i][2] - 玩.z, d = Math.hypot(dx, dz); if (d > 9 && (d > 96 || ((dx + fx * 7) * fx + (dz + fz * 7) * fz) / Math.hypot(dx + fx * 7, dz + fz * 7) < 半 || (d > 14 && 位[i][1] < 2 && 遮(w, dx, dz, d)))) continue; A.set(全.subarray(i * 16, i * 16 + 16), n++ * 16); } I.count = n; I.visible = n > 0; I.instanceMatrix.needsUpdate = true; }
+  for (const I of w.群們) {
+    const { 全, 位, 型 } = I.userData, A = I.instanceMatrix.array, 近 = [];
+    /* 大招與組合技會同時放出多個模型，把遠景面數留給這些特效。 */
+    const 配額 = 魔法 ? { 吊燈: 2, 拱門: 2, 書架: 1, 地板: 24 } : { 吊燈: 5, 拱門: 3, 書架: 3, 地板: 44 };
+    const 上限 = 型 === (w.設.牆 || '牆') ? (魔法 ? 13 : 24) : 配額[型] || 位.length;
+    for (let i = 0; i < 位.length; i++) {
+      const dx = 位[i][0] - 玩.x, dz = 位[i][2] - 玩.z, d = Math.hypot(dx, dz);
+      if (d > 9 && (d > 96 || (dx * fx + dz * fz + 7) / Math.hypot(dx + fx * 7, dz + fz * 7) < 半 || (d > 14 && 位[i][1] < 2 && 遮(w, dx, dz, d)))) continue;
+      近.push([d, i]);
+    }
+    if (近.length > 上限) { 近.sort((a, b) => a[0] - b[0]); 近.length = 上限; }
+    近.forEach(([, i], n) => A.set(全.subarray(i * 16, i * 16 + 16), n * 16));
+    I.count = 近.length; I.visible = I.count > 0; I.instanceMatrix.needsUpdate = true;
+  }
 }
 
 /* ---------- 光點材質 ---------- */
@@ -100,16 +113,119 @@ export const 統計 = () => ({ 呼叫: 後.呼, 三角: 後.面, 幾何: R.info.
 
 /* ---------- 場景 ---------- */
 export const 中 = (c, r) => [c * 格, r * 格];
-function 丟(g) { g.traverse(o => { if (o.userData.自建) { o.geometry?.dispose(); o.material?.map && o.userData.丟圖 && o.material.map.dispose(); o.material?.dispose(); } if (o.isInstancedMesh) o.dispose(); }); S.remove(g); }
-export async function 進場景(名) {
-  const 設 = 場景表[名], 圖 = 設.圖; if (世) 丟(世.g); 標 = null; 補.forEach(k => k.r()); 補 = [];
+/* 中庭的遠景畫在一圈天幕上，近處的矮牆和花台才需要立體模型。拱門內的遠景沿用同一張畫法。 */
+function 塔影(c, w, h) {
+  const 天 = c.createLinearGradient(0, 0, 0, h);
+  for (const [p, 色] of [[0, '#152858'], [.39, '#5269be'], [.66, '#efa0ac'], [.77, '#ffd09c'], [1, '#8777b6']]) 天.addColorStop(p, 色);
+  c.fillStyle = 天; c.fillRect(0, 0, w, h);
+  const 亂 = i => (Math.sin(i * 137.7) * 4387.381 % 1 + 1) % 1;
+  for (let i = 0; i < w * .45; i++) {
+    c.fillStyle = i % 8 ? '#ffffff88' : '#ffefae'; const s = i % 8 ? 1 : 2.5;
+    c.fillRect(亂(i) * w, 亂(i + 13.27) * h * .57, s, s);
+  }
+  const 月 = w * .43, y = h * .34, r = h * .088, 暈 = c.createRadialGradient(月, y, r, 月, y, r * 3.6);
+  暈.addColorStop(0, '#ffe5bd95'); 暈.addColorStop(1, '#fff0d000'); c.fillStyle = 暈; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#fff4ce'; c.beginPath(); c.arc(月, y, r, 0, Math.PI * 2); c.fill();
+  for (let j = 0; j < 3; j++) {
+    c.fillStyle = ['#bf89a9', '#8872a2', '#575380'][j]; c.beginPath(); c.moveTo(0, h);
+    for (let x = 0; x <= w; x += 4) { const t = x / w * 2 * Math.PI; c.lineTo(x, h * (.73 + .06 * j + .07 * Math.sin(t * 8 + j) + .03 * Math.sin(t * 23 + j * 15) + .008 * Math.sin(t * 120))); }
+    c.lineTo(w, h); c.fill();
+  }
+  for (let i = 0; i < w / h * 2.1; i++) {
+    const x = (i + .48) * h / 2.1, b = h * (.5 + .2 * 亂(i * 3 + 1)), a = h * (.032 + 亂(i * 12) * .022);
+    for (const [dx, dy, 比] of [[-2, 2, .55], [1.8, 1, .66], [0, 0, 1]]) {
+      const u = x + dx * a, v = b + dy * a, s = a * 比;
+      c.fillStyle = 比 < 1 ? '#464578' : '#303158'; c.fillRect(u - s, v, 2 * s, h - v);
+      c.fillRect(u - 1.14 * s, v + .16 * s, 2.28 * s, .16 * s);
+      c.beginPath(); c.moveTo(u - 1.3 * s, v); c.quadraticCurveTo(u - .45 * s, v - .7 * s, u, v - 3.9 * s); c.quadraticCurveTo(u + .45 * s, v - .7 * s, u + 1.3 * s, v); c.fill();
+      c.fillStyle = '#ffd382'; c.fillRect(u - 1, v - 4.1 * s, 2, .34 * s);
+      for (let k = 0; k < 4; k++) for (const z of [-.5, 0, .5]) if (亂(k * 5 + i + z) > .22) c.fillRect(u + (z - .06) * s, v + (.62 + k * .94) * s, .13 * s, .41 * s);
+    }
+  }
+}
+function 自建面(g, 幾何, 材, 丟圖 = false) {
+  const o = new THREE.Mesh(幾何, 材); o.userData = { 自建: true, 丟圖 }; g.add(o); return o;
+}
+function 建中庭(g, 牆) {
+  const 幕 = 自建面(g, new THREE.CylinderGeometry(72, 72, 42, 64, 1, true), new THREE.MeshBasicMaterial({ map: 畫布圖(4096, 512, 塔影), side: THREE.BackSide, fog: false }), true);
+  幕.position.set(20, 13, 20); 幕.rotation.y = -.43;
+  const t = new THREE.Object3D();
+  for (const [寬, 高, 厚, y, 色] of [[5.08, .85, .42, .37, 0x786b86], [5.17, .13, .61, .86, 0xeac187], [.62, 1.2, .62, .55, 0xb3a1b1]]) {
+    const o = new THREE.InstancedMesh(new THREE.BoxGeometry(寬, 高, 厚), new THREE.MeshStandardMaterial({ color: 色 }), 牆.length);
+    牆.forEach(([x, , z, r], i) => { t.rotation.y = r; t.position.set(x, y, z); if (寬 < 1) t.translateX(2.45); t.updateMatrix(); o.setMatrixAt(i, t.matrix); });
+    o.userData.自建 = 1; g.add(o);
+  }
+}
+/* 每個拱門用一張透景和一座實體拱門，不必同時維持兩個世界。 */
+function 門景(c, w, h, 名) {
+  const 庭 = 名 === '中庭', 廊 = 名 === '長廊';
+  if (庭) {
+    c.save(); c.translate(-w * .36, 0); 塔影(c, w * 2, h * .86); c.restore();
+  } else {
+    const 光 = c.createRadialGradient(w / 2, h * .62, 1, w / 2, h * .62, h * .7);
+    光.addColorStop(0, 廊 ? '#afe9ec' : '#ffdfa4'); 光.addColorStop(.4, 廊 ? '#255778' : '#a06750'); 光.addColorStop(1, '#151832');
+    c.fillStyle = 光; c.fillRect(0, 0, w, h);
+    for (let i = 5; i > 0; i--) {
+      const r = w * .44 / i;
+      c.strokeStyle = 廊 ? '#223449' : '#33243a'; c.lineWidth = r * .18;
+      c.beginPath(); c.moveTo(w / 2 - r, h * .73 + r); c.arc(w / 2, h * .68 - r * .7, r, Math.PI, Math.PI * 2); c.lineTo(w / 2 + r, h * .73 + r); c.stroke();
+      c.lineWidth = 2; c.strokeStyle = '#eec985'; c.stroke();
+      for (const dx of [-.85,.85]) { c.fillStyle = '#ffe6a7'; c.fillRect(w / 2 + r * dx, h * .68 - r * .52, .058 * r, .17 * r); }
+    }
+  }
+  const 地 = c.createLinearGradient(0, h * .73, 0, h); 地.addColorStop(0, 庭 ? '#dbadb0' : 廊 ? '#4c8294' : '#bc8c72'); 地.addColorStop(1, '#302d44');
+  c.fillStyle = 地; c.fillRect(0, h * .73, w, h * .27); c.strokeStyle = '#302d448c'; c.lineWidth = 3;
+  for (let i = -5; i <= 5; i++) { c.beginPath(); c.moveTo(w / 2, h * .71); c.lineTo(w * (.5 + i * .25), h); c.stroke(); }
+}
+async function 建門(w) {
+  for (const [k, [名, dx, dz]] of Object.entries(w.設.通 || {})) {
+    const [x, z] = 中(...w.在[k][0]), 門 = await 放('拱門'), 組 = new THREE.Group();
+    組.position.set(x + dx * 1.1, 0, z + dz * 1.1); 組.rotation.y = Math.atan2(-dx, -dz); w.g.add(組); 組.add(門);
+    const 畫景 = 畫布圖(512, 640, (c, a, b) => 門景(c, a, b, 名));
+    const 景 = 自建面(組, new THREE.PlaneGeometry(4.68, 5.7), new THREE.MeshBasicMaterial({ map: 畫景 }), true); 景.position.set(0, 2.8, -.48);
+    const 字 = 畫布圖(384, 104, c => {
+      c.fillStyle = '#131d37'; c.fillRect(0, 0, 384, 104); c.strokeStyle = '#efca88'; c.lineWidth = 3; c.strokeRect(6, 6, 372, 92);
+      c.textAlign = 'center'; c.fillStyle = '#ffe9b2'; c.font = 'bold 64px "Microsoft JhengHei",sans-serif'; c.fillText('✧ ' + 名 + ' ✧', 192, 74);
+    });
+    const 牌 = 自建面(組, new THREE.PlaneGeometry(3, .81), new THREE.MeshBasicMaterial({ map: 字 }), true); 牌.position.set(0, 3.66, .68);
+  }
+}
+function 丟(g) {
+  g.traverse(o => {
+    if (o.userData.自建) { o.geometry?.dispose(); if (o.userData.丟圖) o.material.map.dispose(); }
+    if (o.userData.自建 || o.userData.材己 || o.isSprite || o.material?.userData.自建) o.material?.dispose();
+    if (o.isInstancedMesh) o.dispose();
+  });
+  g.removeFromParent();
+}
+export async function 進場景(名, { 借道 = false } = {}) {
+  const 設 = 學院[名] || 場景表[名], 圖 = 借道 ? 設.圖.map(s => s.replace(/[123LMGTE]/g, '.')) : 設.圖;
+  /* 先把該區要用的模型讀好，這段時間留著門口的實景。 */
+  await 預載(['地板', 設.牆 || '牆', '吊燈', '拱門', '書架', '摺摺', ...Object.values(設.擺 || {}), ...(設.戶外 ? ['路燈', '具_櫻'] : []), ...(圖.join('').includes('w') ? ['名碑'] : []), ...(圖.join('').includes('T') ? ['門', '寶箱'] : [])]);
+  if (世) 丟(世.g); 標 = null; 補.forEach(k => k.r()); 補 = [];
   const g = new THREE.Group(), 在 = {}, 行 = 圖.length, 列 = Math.max(...圖.map(r => r.length)), 有 = (c, r) => (圖[r]?.[c] ?? ' ') !== ' ';
-  const 外 = (await 載(設.牆 || '牆')).userData.尺.z * .36, 地 = [], 牆 = []; for (let r = 0; r < 行; r++) for (let c = 0; c < 列; c++) { if (!有(c, r)) continue; const k = 圖[r][c], [x, z] = 中(c, r); 在[k] ??= []; 在[k].push([c, r]); 地.push([x, -模型表.地板.沉, z]); /* 石板有厚度，往下沉到表面剛好是 0，腳和影子才不會被蓋住 */ if (!有(c, r - 1)) 牆.push([x, 0, z - 格 / 2 - 外, 0]); if (!有(c, r + 1)) 牆.push([x, 0, z + 格 / 2 + 外, Math.PI]); if (!有(c - 1, r)) 牆.push([x - 格 / 2 - 外, 0, z, Math.PI / 2]); if (!有(c + 1, r)) 牆.push([x + 格 / 2 + 外, 0, z, -Math.PI / 2]); }
+  const 尺 = (await 載(設.牆 || '牆')).userData.尺, 外 = 設.戶外 ? 0 : 尺.z * .36, 地 = [], 牆 = []; for (let r = 0; r < 行; r++) for (let c = 0; c < 列; c++) { if (!有(c, r)) continue; const k = 圖[r][c], [x, z] = 中(c, r); 在[k] ??= []; 在[k].push([c, r]); 地.push([x, -模型表.地板.沉, z]); /* 石板有厚度，往下沉到表面剛好是 0，腳和影子才不會被蓋住 */ const 門 = 設.通?.[k]; if (!有(c, r - 1) && 門?.[2] !== -1) 牆.push([x, 0, z - 格 / 2 - 外, 0]); if (!有(c, r + 1) && 門?.[2] !== 1) 牆.push([x, 0, z + 格 / 2 + 外, Math.PI]); if (!有(c - 1, r) && 門?.[1] !== -1) 牆.push([x - 格 / 2 - 外, 0, z, Math.PI / 2]); if (!有(c + 1, r) && 門?.[1] !== 1) 牆.push([x + 格 / 2 + 外, 0, z, -Math.PI / 2]); }
   /* 窄口放拱門 */
   const 拱 = []; for (let r = 1; r < 行; r++) for (let c = 0; c < 列; c++) if (有(c, r) && 有(c, r - 1) && ((!有(c - 1, r) && !有(c + 1, r)) !== (!有(c - 1, r - 1) && !有(c + 1, r - 1)))) 拱.push([中(c, r)[0], 0, 中(c, r)[1] - 格 / 2, 0]);
   世 = { 名, 設, g, 在, 圖, 行, 列, 有, 擋: new Set(), 醒: .15, 目醒: .15, 轉: [], 敵: null, 物: {} };
   const 板群 = await 群放('地板', 地); if (設.地色) 板群.children.forEach(m => { m.material = m.material.clone(); m.material.color.set(設.地色); m.material.userData.自建 = 1; }); /* 石板邊緣不平整：底下墊一層石色，縫裡才不會透空 */ { const 墊 = new THREE.InstancedMesh(new THREE.PlaneGeometry(格 + .4, 格 + .4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: new THREE.Color(0x5a4c3c).multiply(new THREE.Color(設.地色 || 0xffffff)), roughness: 1 }), 地.length), m4 = new THREE.Matrix4(); 地.forEach((p, i) => 墊.setMatrixAt(i, m4.makeTranslation(p[0], -.1 - (i % 2) * .004, p[2]))); 墊.userData.自建 = 1; 墊.frustumCulled = false; g.add(墊); }
-  g.add(板群, await 群放(設.牆 || '牆', 牆), await 群放('拱門', 拱.slice(0, 6)));
+  g.add(板群);
+  if (設.戶外) {
+    建中庭(g, 牆);
+    g.add(await 群放('具_櫻', [[7, -.4, -1, 2, 2.2], [33, -.4, -1, 0, 2.5], [2, -.4, 18, 1, 2.3], [38, -.4, 30, 2, 1.85]]));
+    g.add(await 群放('路燈', [[7, 0, 38], [33, 0, 38], [18, 0, 0], [32, 0, 16]]));
+  }
+  else {
+    g.add(await 群放(設.牆 || '牆', 牆), await 群放('拱門', 拱.slice(0, 6)));
+    /* 遠處保留低面數牆體，近處用原模型蓋住；縮減遠景細節也不會透出隔壁房間。 */
+    const 遠 = new THREE.InstancedMesh(new THREE.BoxGeometry(格 + .08, 尺.y, .15), new THREE.MeshStandardMaterial({ color: 0x534961, roughness: .9 }), 牆.length);
+    const t = new THREE.Object3D();
+    牆.forEach(([x, , z, r], i) => {
+      t.rotation.y = r; t.position.set(x, 尺.y / 2, z); t.translateZ(-.24); t.updateMatrix(); 遠.setMatrixAt(i, t.matrix);
+    });
+    遠.userData.自建 = 1; g.add(遠);
+  }
+  if (設.通) await 建門(世);
   /* 吊燈與火光 */
   const 燈位 = []; if (設.燈 !== 0) for (let r = 0; r < 行; r++) for (let c = 0; c < 列; c++) if (有(c, r) && (r * 3 + c * 2) % 7 === 0) 燈位.push([中(c, r)[0], 5.2, 中(c, r)[1], r]); g.add(await 群放('吊燈', 燈位)); 世.燈位 = 燈位;
   世.火 = 星光(燈位.length * 6, .85); const P = 世.火.geometry.attributes, a = V(); 燈位.forEach((l, i) => { for (let j = 0; j < 6; j++) { const t = j / 6 * 6.283; P.position.setXYZ(i * 6 + j, l[0] + Math.cos(t) * .8, l[1] + 1.05, l[2] + Math.sin(t) * .8); } }); g.add(世.火); 世.火.userData.自建 = 1;
@@ -118,18 +234,18 @@ export async function 進場景(名) {
   世.月 = new THREE.DirectionalLight(設.月 || 0x9fc4ff, .8); 世.月.position.set(4, 12, 6); g.add(世.月);
   /* 星空頂 */
   const 天 = new THREE.Mesh(new THREE.SphereGeometry(110, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color(設.天頂 || 0x0b1838) }, b: { value: new THREE.Color(設.天邊 || 0x3a2f5c) }, t: { value: 0 } }, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;uniform vec3 a,b;uniform float t;float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-    void main(){float y=clamp(p.y,0.,1.);vec2 q=p.xz/(p.y+.35)*2.2;float c=n(q+t*.01)*.6+n(q*2.3-t*.014)*.3+n(q*5.)*.1;vec3 k=mix(b,a,pow(y,.6));k+=b*pow(c,2.5)*1.6;vec2 s=floor(q*26.);float r=h(s);float d=length(fract(q*26.)-.5);k+=vec3(1.,.95,.85)*step(.965,r)*smoothstep(.28,0.,d)*(1.2+sin(t*2.+r*900.))*1.6;gl_FragColor=vec4(k,1.);}` })); 天.userData.自建 = 1; 世.天 = 天; g.add(天);
+    void main(){float y=clamp(p.y,0.,1.);vec2 q=p.xz/(p.y+.35)*2.2;float c=n(q+t*.01)*.6+n(q*2.3-t*.014)*.3+n(q*5.)*.1;vec3 k=mix(b,a,pow(y,.6));k+=b*pow(c,2.5)*1.6;vec2 s=floor(q*26.);float r=h(s);float d=length(fract(q*26.)-.5);k+=vec3(1.,.95,.85)*step(.965,r)*smoothstep(.28,0.,d)*(1.2+sin(t*2.+r*900.))*1.6;gl_FragColor=vec4(k,1.);}` })); if (設.戶外) 天.material.fragmentShader = 'void main(){gl_FragColor=vec4(.0075,.0212,.0976,1.);}'; 天.userData.自建 = 1; 世.天 = 天; g.add(天);
   S.fog = new THREE.FogExp2(設.霧 || 0x141a2c, 設.霧濃 || .026); S.background = new THREE.Color(設.霧 || 0x141a2c);
   /* 窗邊斜光與浮塵 */
   const 束 = new THREE.MeshBasicMaterial({ map: 光束圖, color: 設.光 || 0x9fd8ff, transparent: true, opacity: .1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }); 世.束 = 束; const bg = new THREE.PlaneGeometry(2.4, 9); bg.translate(0, -4.5, 0);
-  const 束群 = new THREE.InstancedMesh(bg, 束, Math.ceil(牆.length / 3)); 束群.userData.自建 = 1; 束群.frustumCulled = false; const T = new THREE.Object3D(); for (let i = 0, j = 0; i < 牆.length; i += 3, j++) { const [x, , z, r] = 牆[i]; T.position.set(x, 7.6, z); T.rotation.set(-.75, r, 0, 'YXZ'); T.updateMatrix(); 束群.setMatrixAt(j, T.matrix); } g.add(束群);
+  const 束群 = new THREE.InstancedMesh(bg, 束, Math.ceil(牆.length / 3)); 束群.userData.自建 = 1; 束群.frustumCulled = false; const T = new THREE.Object3D(); for (let i = 0, j = 0; i < 牆.length; i += 3, j++) { const [x, , z, r] = 牆[i]; T.position.set(x, 7.6, z); T.rotation.set(-.75, r, 0, 'YXZ'); T.updateMatrix(); 束群.setMatrixAt(j, T.matrix); } 束群.visible = !設.戶外; g.add(束群);
   世.塵 = 星光(260, .05, 設.光 || 0xbfe4ff); 世.塵.userData.自建 = 1; 世.塵資 = Array.from({ length: 260 }, () => [隨(-12, 12), 隨(.2, 6), 隨(-12, 12), 隨(0, 6.28)]); g.add(世.塵);
   /* 擺設 */
   for (const [k, 名2] of Object.entries(設.擺 || {})) for (const [c, r] of 在[k] || []) { const o = await 放(名2), [x, z] = 中(c, r); let 轉 = 0, dx = 0, dz = 0; if (!有(c, r - 1)) dz = -1; else if (!有(c - 1, r)) { 轉 = Math.PI / 2; dx = -1; } else if (!有(c + 1, r)) { 轉 = -Math.PI / 2; dx = 1; } else if (!有(c, r + 1)) { 轉 = Math.PI; dz = 1; } const 靠 = 格 / 2 - .35 - o.userData.尺.z / 2; o.position.set(x + dx * 靠, 0, z + dz * 靠); o.rotation.y = 轉; g.add(o); 世.擋.add(c + ',' + r); if (名2 === '星象儀') 世.轉.push(o); (世.物[k] ??= []).push(o); }
   /* 牆邊書架：塞在沒有標記的靠牆格 */
   const 架 = []; 在['.']?.forEach(([c, r], i) => { if (設.架 !== 0 && i % 4 === 1 && !有(c - 1, r)) 架.push([中(c, r)[0] - 格 / 2 + .75, 0, 中(c, r)[1], Math.PI / 2]); else if (設.架 !== 0 && i % 4 === 3 && !有(c + 1, r)) 架.push([中(c, r)[0] + 格 / 2 - .75, 0, 中(c, r)[1], -Math.PI / 2]); }); g.add(await 群放('書架', 架)); 世.架擋 = 架.map(p => [p[0], p[2]]);
   if (在.E) { const [c, r] = 在.E[0], d = await 放('門'), [x, z] = 中(c, r); d.position.set(x, 0, z - 格 / 2 + .45); g.add(d); 世.門 = d; }
-  if (在.T) { const [c, r] = 在.T[0], d = await 放('寶箱'), [x, z] = 中(c, r); d.position.set(x, 0, z - .6); g.add(d); 世.箱 = d; 世.擋.add(c + ',' + r); }
+  if (在.T) { const [c, r] = 在.T[0], d = await 放('寶箱'), [x, z] = 中(c, r); d.position.set(x, 0, z - .6); g.add(d); 世.箱 = 世.物.T = d; 世.擋.add(c + ',' + r); }
   /* 發現物：飄浮的小光 */
   for (const k of 'abc') if (在[k]) { const [x, z] = 中(...在[k][0]), s = 光暈(0xffd777, .9, .9); s.position.set(x, 1.3, z); g.add(s); 世.物[k] = s; }
   for (const k of 'LMG') if (在[k]) { const [x, z] = 中(...在[k][0]), s = new THREE.Group(), h = 光暈(k === 'G' ? 0xc79bff : 0x6ff2e4, 1.6, .8), b2 = new THREE.Mesh(new THREE.CylinderGeometry(.5, .9, 6, 20, 1, true), new THREE.MeshBasicMaterial({ map: 光束圖, color: k === 'G' ? 0xa070ff : 0x49d8c8, transparent: true, opacity: .13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); b2.rotation.x = Math.PI; b2.position.y = 3; b2.userData.自建 = 1; h.position.y = 1.4; s.add(h, b2); s.position.set(x, 0, z); g.add(s); 世.物[k] = s; }
@@ -149,10 +265,31 @@ function 可站(x, z) { const m = .7; for (const [a, b] of [[-m, -m], [m, -m], [
 /* ---------- 目標與引路 ---------- */
 let 標 = null;
 /* 留＝走到也不結束（打怪用：打倒才算） */
-export function 設目標(k, 到, 留 = false) { 標 = k ? { k, 到, p: 去格(k), 路: [], t: 0, 留 } : null; }
-function 找路(a, b) { const K = (c, r) => c + ',' + r, 從 = { [K(...a)]: null }, q = [a]; while (q.length) { const [c, r] = q.shift(); if (c === b[0] && r === b[1]) break; for (const [x, y] of [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]]) if (!(K(x, y) in 從) && (走得(x, y) || (x === b[0] && y === b[1]))) { 從[K(x, y)] = [c, r]; q.push([x, y]); } } const o = []; let p = b; if (!(K(...b) in 從)) return [a, b]; while (p) { o.unshift(p); p = 從[K(...p)]; } return o; }
+export function 設目標(k, 到, 留 = false, 近 = 0) { 標 = k ? { k, 到, p: 去格(k), 路: [], t: 0, 留, 近 } : null; }
+function 找路(a, b) { const K = (c, r) => c + ',' + r, 從 = { [K(...a)]: null }, q = [a]; while (q.length) { const [c, r] = q.shift(); if (c === b[0] && r === b[1]) break; for (const [x, y] of [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]]) if (!(K(x, y) in 從) && (走得(x, y) || (x === b[0] && y === b[1]))) { 從[K(x, y)] = [c, r]; q.push([x, y]); } } const o = []; let p = b; if (!(K(...b) in 從)) return []; while (p) { o.unshift(p); p = 從[K(...p)]; } return o; }
 /* 自動走到目標（自動試玩與「帶我去」用） */
-export function 自走() { if (!標) return; 標.自 = true; }
+export function 自走() { if (標) { 標.自 = true; 標.t = 0; 標.路 = 找路(所在(), 標.p); } }
+export const 帶路中 = () => !!標?.自;
+const 所在 = () => [Math.round(玩.x / 格), Math.round(玩.z / 格)];
+export function 最近(鍵) {
+  let 最短 = Infinity, 近 = null;
+  for (const k of 鍵) {
+    const p = 去格(k); if (!p) continue;
+    const 路 = 找路(所在(), p); if (!路.length) continue;
+    const [x, z] = 中(...(路[1] || p)), d = Math.hypot(x - 玩.x, z - 玩.z) + 格 * Math.max(0, 路.length - 2);
+    if (d < 最短) { 最短 = d; 近 = k; }
+  }
+  return 近;
+}
+export function 靠近(k, d) {
+  const p = 去格(k); if (!p) return false;
+  const [x, z] = 中(...p); return Math.hypot(x - 玩.x, z - 玩.z) < d && 看得到(x, z);
+}
+export function 入門(k) {
+  const [, dx, dz] = 世.設.通[k], [x, z] = 中(...去格(k));
+  玩.x = x - dx * 4.6; 玩.z = z - dz * 4.6; 玩.yaw = Math.atan2(dx, dz); 玩.pitch = 0;
+  世.狐.position.set(玩.x - dx * 2.4 + dz, 0, 玩.z - dz * 2.4 - dx);
+}
 
 /* ---------- 敵人 ---------- */
 export async function 叫敵(名, k, 大 = 1) {
@@ -176,7 +313,7 @@ export const 鎖定 = E => { 玩.鎖 = E; };
 export async function 面向(E) { const a = 玩.yaw, b = 玩.pitch, t = Math.atan2(-(E.本[0] - 玩.x), -(E.本[1] - 玩.z)), d = Math.atan2(Math.sin(t - a), Math.cos(t - a)), 仰 = Math.atan2(E.高 * .52 - 眼, 距(E)) + (W > H ? -.03 : -.1); 玩.轉 = true; await 動(.22, k => { 玩.yaw = a + d * k; 玩.pitch = b + (仰 - b) * k; }); 玩.轉 = false; }
 export async function 敵倒(E) {
   const p = 敵心(E); 爆點(p, [0x8ffff0, 0xffe9b0, 0xffffff], 180, 6, 1.4); 閃光(0xfff2cf, .5);
-  await 動(1.1, k => { E.g.scale.setScalar(Math.max(.01, 1 - k)); E.g.position.y = k * 2.4; E.g.rotation.y += .25; E.閃 = k * 1.5; }); 世.g.remove(E.g); E.材.forEach(m => m.dispose()); 世.擋.delete(E.格); 世.敵們 = 世.敵們.filter(x => x !== E);
+  await 動(1.1, k => { E.g.scale.setScalar(Math.max(.01, 1 - k)); E.g.position.y = k * 2.4; E.g.rotation.y += .25; E.閃 = k * 1.5; }); 丟(E.g); 世.擋.delete(E.格); 世.敵們 = 世.敵們.filter(x => x !== E);
 }
 /* 首領被淨化：不消失，墨色退去 */
 export async function 淨化(E) { 爆點(敵心(E), [0xffd777, 0xffffff, 0xffa040], 260, 7, 2); 閃光(0xfff0c0, 1); await 動(1.6, k => { E.材.forEach(m => { m.color.setRGB(1 + k * .9, 1 + k * .55, 1 + k * .1); if (m.emissive) { m.emissive.setRGB(.5 * k, .28 * k, .05 * k); } }); }); E.淨 = 1; }
@@ -190,7 +327,7 @@ const 點數 = g => { let n = 0; g.traverse(o => { if (o.isPoints) n += o.geomet
 function 字圖(描, 色) { const t = 畫布圖(512, 512, c => { c.save(); c.scale(.5, -.5); c.translate(0, -900); c.shadowColor = 色; c.shadowBlur = 26; c.fillStyle = '#fff'; for (const s of 描) c.fill(new Path2D(s)); c.restore(); }); return t; }
 /* 寫完的字飛出去，變成那個字的魔法。級 0~3；回傳打中時 resolve，第二段演完另外 await 完 */
 export function 施法(E, { 字: 寫的, 描, 屬, 形, 級, 大招, 階 = 0 }) {
-  const 專 = 字魔法[寫的], 具 = 專?.演 ? null : 專?.具 || 具表[寫的], A = { ...(屬性表[屬] || 屬性表.光), ...(具 ? { 染: .08, 亮: 1.5, 加: 0, 直: 0, 倍: 1, ...具 } : {}) }, 色 = new THREE.Color(A.色), 量 = [.55, 1, 1.5, 2.2][級] * (大招 ? 1.5 : 1), 心 = E ? 敵心(E) : 前方(5), 底 = V(心.x, 0, 心.z), fx = new THREE.Group(); S.add(fx);
+  const 專 = 字魔法[寫的], 具 = 專?.演 ? null : 專?.具 || 具表[寫的], A = { ...(屬性表[屬] || 屬性表.光), ...(具 ? { 染: .08, 亮: 1.5, 加: 0, 直: 0, 倍: 1, ...具 } : {}) }, 色 = new THREE.Color(A.色), 量 = [.55, 1, 1.5, 2.2][級] * (大招 ? 1.5 : 1), 心 = E ? 敵心(E) : 前方(5), 底 = V(心.x, 0, 心.z), fx = new THREE.Group(); fx.userData.魔法 = true; S.add(fx);
   const 前 = V(0, 0, -1).applyQuaternion(cam.quaternion), 右 = V(1, 0, 0).applyQuaternion(cam.quaternion), 距離 = Math.hypot(心.x - 玩.x, 心.z - 玩.z), 倍 = E ? 夾(距離 / 4.4, 1, 1.55) : 1, 起 = cam.position.clone().addScaledVector(前, 2 * 倍).add(V(0, .05, 0)); 鏡.目 = 倍; 氣.起(起, A.色, A.色2 || '#ffffff', [.45, .7, 1, 1.35][級] * (大招 ? 1.35 : 1), E ? 夾(E.高 / 2.6, .8, 1.5) : .9, !!大招, 級 ? 階 : 0); let 頭下 = true;
   const 圖 = 字圖(描, A.色), 字 = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: 圖, color: 色.clone().multiplyScalar(2.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false })); 字.position.copy(起); 字.quaternion.copy(cam.quaternion); fx.add(字);
   const 燈 = new THREE.PointLight(色, 0, 26, 1.4); 燈.position.copy(心).addScaledVector(前, -1.5); fx.add(燈);
@@ -242,7 +379,7 @@ export function 施法(E, { 字: 寫的, 描, 屬, 形, 級, 大招, 階 = 0 }) 
 }
 /* 組合技：兩種屬性的東西一起衝過來、合在一起，再爆開。動：旋、落、湧、聚 */
 export function 合體(E, k, 甲, 乙, 描 = null) {
-  const 心 = E ? 敵心(E) : 前方(5), 底 = V(心.x, 0, 心.z), fx = new THREE.Group(), 大 = E ? 夾(E.高 / 2.4, .9, 1.7) : 1, n = 品質 > 1 ? 9 : 6, 件 = []; S.add(fx); 鏡.目 = 1; let 命中; const 中了 = new Promise(r => 命中 = r), 起 = cam.position.clone().addScaledVector(V(0, 0, -1).applyQuaternion(cam.quaternion), 2.4);
+  const 心 = E ? 敵心(E) : 前方(5), 底 = V(心.x, 0, 心.z), fx = new THREE.Group(), 大 = E ? 夾(E.高 / 2.4, .9, 1.7) : 1, n = 品質 > 1 ? 9 : 6, 件 = []; fx.userData.魔法 = true; S.add(fx); 鏡.目 = 1; let 命中; const 中了 = new Promise(r => 命中 = r), 起 = cam.position.clone().addScaledVector(V(0, 0, -1).applyQuaternion(cam.quaternion), 2.4);
   /* 詞語魔法：兩個發光的大字從左右飛進去，合在一起 */
   const 右 = V(1, 0, 0).applyQuaternion(cam.quaternion), 字們 = (描 || []).filter(Boolean).map((s, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: 字圖(s, i ? k.色 : k.色2), color: new THREE.Color(i ? k.色 : k.色2).multiplyScalar(2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false })); m.quaternion.copy(cam.quaternion); m.renderOrder = 9; m.userData.側 = i ? 1 : -1; fx.add(m); return m; });
   const 排字 = p => 字們.forEach(m => { const u = 夾((p - .55) / .45, 0, 1), q = m.userData.側; m.position.copy(起).lerp(心, u * u * .8).addScaledVector(右, q * (.85 + .5 * Math.sin(p * 3.14)) * (1 - u * .35)); m.position.y += .35; m.scale.setScalar(Math.min(1, p * 6) * (1 + u * .5)); m.material.opacity = Math.min(1, p * 8); });
@@ -283,7 +420,7 @@ function 更新(dt) {
     const l = Math.hypot(mx, my), k = l > 1 ? 1 / l : 1, v = 4.4 * dt, s = Math.sin(玩.yaw), c = Math.cos(玩.yaw), dx = (mx * c - my * s) * k * v, dz = (-mx * s - my * c) * k * v;
     if (可站(玩.x + dx, 玩.z)) 玩.x += dx; if (可站(玩.x, 玩.z + dz)) 玩.z += dz; 玩.步 += Math.hypot(dx, dz);
     玩.pitch *= 1 - dt * .4 * Math.min(1, l);
-    if (標) { const [tx, tz] = 中(...標.p), d = Math.hypot(玩.x - tx, 玩.z - tz); if (d < (標.近 || (標.留 ? 4.8 : w.擋.has(標.p + '') ? 5.6 : 2.3))) if (標.留) 標.自 = false; else if (!玩.忙) { const f = 標.到; 標 = null; 玩.mx = 玩.my = 0; 玩.可動 = false; f?.(); } }
+    if (標) { const [tx, tz] = 中(...標.p), d = Math.hypot(玩.x - tx, 玩.z - tz); if (d < (標.近 || (標.留 ? 4.8 : w.擋.has(標.p + '') ? 5.6 : 2.3))) if (標.留) { if (標.自 && w.擋.has(標.p + '')) 玩.yaw = Math.atan2(玩.x - tx, 玩.z - tz); 標.自 = false; } else if (!玩.忙) { const f = 標.到; 標 = null; 玩.mx = 玩.my = 0; 玩.可動 = false; f?.(); } }
   }
   /* 鏡頭 */
   震 = Math.max(0, 震 - dt * 1.3); const 晃 = 震 * 震 * .5; cam.position.set(玩.x + 隨(-晃, 晃), 眼 + Math.sin(玩.步 * 2.1) * .035 + 隨(-晃, 晃), 玩.z + 隨(-晃, 晃)); cam.rotation.set(玩.pitch + 隨(-晃, 晃) * .1, 玩.yaw, 隨(-晃, 晃) * .1);
@@ -293,7 +430,7 @@ function 更新(dt) {
   { const T = 氣.態; 氣.更(dt, cam); 鏡.倍 += (鏡.目 - 鏡.倍) * Math.min(1, dt * (鏡.目 > 1 ? 7 : 4)); const 基 = W > H ? 64 : 78, f2 = 2 * Math.atan(Math.tan(基 * Math.PI / 360) / 鏡.倍) * 180 / Math.PI * (1 + T.衝); if (Math.abs(f2 - cam.fov) > .01) { cam.fov = f2; cam.updateProjectionMatrix(); } u.手.scale.setScalar(1 / 鏡.倍); u.手.position.z = -.62; u.手.position.x = 目[0] / 鏡.倍 + (u.手.position.x - 目[0] / 鏡.倍) * (1 - f); u.手.position.y = 目[1] / 鏡.倍 + (u.手.position.y - 目[1] / 鏡.倍) * (1 - f);
     const U = 後.合.uniforms; U.asp.value = W / H; U.rr.value = T.波t * 1.5; U.rs.value = T.波 * Math.max(0, 1 - T.波t / .5); U.zb.value = T.閃力 > .03 ? T.閃力 * .8 : 0; if (U.rs.value > 0 || U.zb.value) { const p = T.心.clone().project(cam); U.cp.value.set((p.x + 1) / 2, (p.y + 1) / 2); } }
   /* 亮度跟著「醒來」程度 */
-  w.醒 += (w.目醒 - w.醒) * Math.min(1, dt * 1.2); const a = w.醒; w.天光.intensity = .55 + a * 1.5; w.月.intensity = .35 + a * .8; w.束.opacity = .03 + a * .1; w.火.material.opacity = Math.min(1, a * 1.3) * (.85 + Math.sin(鐘 * 9) * .08); w.火.material.color.setRGB(3.2, 1.7, .6); w.天.material.uniforms.t.value = 鐘; w.天.position.set(玩.x, 0, 玩.z); u.尖光.intensity = 9 - a * 4;
+  w.醒 += (w.目醒 - w.醒) * Math.min(1, dt * 1.2); const a = w.設.戶外 ? .85 : w.醒; w.天光.intensity = .55 + a * 1.5; w.月.intensity = .35 + a * .8; w.束.opacity = .03 + a * .1; w.火.material.opacity = Math.min(1, a * 1.3) * (.85 + Math.sin(鐘 * 9) * .08); w.火.material.color.setRGB(3.2, 1.7, .6); w.天.material.uniforms.t.value = 鐘; w.天.position.set(玩.x, 0, 玩.z); u.尖光.intensity = 9 - a * 4;
   const 近 = [...w.燈位].sort((p, q) => Math.hypot(p[0] - 玩.x, p[2] - 玩.z) - Math.hypot(q[0] - 玩.x, q[2] - 玩.z)); w.點.forEach((l, i) => { const p = 近[i]; if (!p) return; l.position.set(p[0], p[1] + .6, p[2]); l.intensity = a * 34 * (1 + Math.sin(鐘 * 11 + i * 2) * .05); });
   { const k = 1 - 氣.態.暗 * .72; w.天光.intensity *= k; w.月.intensity *= k; w.點.forEach(l => l.intensity *= k); } 後.合.uniforms.gy.value = (1 - a) * .62; 後.合.uniforms.ex.value = 1.02 + a * .18; 閃值 = Math.max(0, 閃值 - dt * 1.9); 後.合.uniforms.fl.value = 閃值; 後.合.uniforms.fc.value.copy(閃色);
   /* 浮塵、引路光 */
@@ -318,7 +455,7 @@ export const 藏杖 = v => { cam.userData.藏 = v; };
 export const 世界 = () => 世;
 export const 時 = () => 鐘;
 /* 小地圖：格子、目標、還沒做的地方 */
-export const 地圖資 = () => 世?.好 ? { 圖: 世.圖, 行: 世.行, 列: 世.列, 在: 世.在, x: 玩.x / 格, z: 玩.z / 格, yaw: 玩.yaw, 標: 標?.p || null, 有物: k => { const o = 世.物[k]; return !!o && (Array.isArray(o) || o.visible); } } : null;
+export const 地圖資 = () => 世?.好 ? { 名: 世.名, 圖: 世.圖, 行: 世.行, 列: 世.列, 在: 世.在, x: 玩.x / 格, z: 玩.z / 格, yaw: 玩.yaw, 標: 標?.p || null, 有物: k => { const o = 世.物[k]; return !!o && (Array.isArray(o) || o.visible); } } : null;
 export const 近碑 = () => 世?.好 ? ['w', 'v'].find(k => { const o = 世.物[k]; return o && o.userData.暈.visible && Math.hypot(o.position.x - 玩.x, o.position.z - 玩.z) < 5.6; }) : null;
 export const 熄碑 = k => { const o = 世?.物[k]; if (o) o.userData.暈.visible = false; };
 export const 近點 = k => { const o = 世?.物[k]; return !!o && o.visible && Math.hypot(o.position.x - 玩.x, o.position.z - 玩.z) < 2.3; };

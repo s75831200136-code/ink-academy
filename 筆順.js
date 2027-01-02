@@ -1,5 +1,10 @@
 /* 筆順辨識：純運算，可用 node 測（工具/測筆順.mjs）。座標用字框 0~1024、y 向下。 */
-export const 翻 = m => m.map(s => s.map(([x, y]) => [x, 900 - y]));   /* 字庫的 y 向上，畫面 y 向下 */
+export function 翻(m) {
+  const 線 = m.map(s => s.map(([x, y]) => [x, 900 - y]));   /* 字庫的 y 向上，畫面 y 向下 */
+  /* 補缺筆只會傳回一條中線，須在這裡記住它來自哪一種偏旁。 */
+  if (示衣旁(線)) 分筆提示.set(線[1], 筆數提示(線));
+  return 線;
+}
 const 距 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const 長 = p => { let L = 0; for (let i = 1; i < p.length; i++) L += 距(p[i - 1], p[i]); return L; };
 export function 等分(p, n = 20) {
@@ -25,7 +30,18 @@ export function 筆名(m) {
   if (m.名 !== undefined) return m.名; const L = 長(m); if (L < 230) return ''; const a = m[0], b = m[m.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], C = 距(a, b), 度 = Math.atan2(dy, dx) * 57.3; if (C / L < .93) return '';   /* 有轉折、有鉤的都不說 */
   if (度 > -10 && 度 < 14 && C / L > .965) return '橫'; if (Math.abs(度 - 90) < 9 && C / L > .965) return '豎'; if (L > 300 && 度 > 104 && 度 < 155) return '撇'; if (L > 420 && 度 > 28 && 度 < 62) return '捺'; return '';
 }
-export const 帶名 = (m, 前 = '', 後 = '') => { const n = 筆名(m); return n ? `${前}「${n}」${後}` : ''; };
+/* 教育部通則 25。寫字板只傳中線，按標準字形的點、橫撇、豎辨認左偏旁。
+   全庫測試逐字比對名單，避免把「又、子」等別的橫撇也拆開。 */
+export function 示衣旁(m) {
+  if (m.length < 4) return false;
+  const [點, 折, 豎] = m, [x, y] = 點[0], [a, b] = 折[0], [u, v] = 豎[0];
+  return x < 430 && y < 220 && 點.at(-1)[0] > x + 25 && 點.at(-1)[1] > y + 40 &&
+    折.at(-1)[0] < 220 && 折.at(-1)[1] > b + 100 && 折.some(p => p[0] > a + 110) &&
+    u < 400 && v > 440 && 豎.at(-1)[1] > Math.max(750, v + 160);
+}
+export const 筆數提示 = m => 示衣旁(m) ? `橫撇可分兩筆，辭典算 ${m.length + 1} 畫` : '';
+const 分筆提示 = new WeakMap();
+export const 帶名 = (m, 前 = '', 後 = '') => { const n = 筆名(m), 提醒 = 分筆提示.get(m); return (n ? `${前}「${n}」${後}` : '') + (提醒 ? `（${提醒}）` : ''); };
 /* 把一筆拆成幾段方向（橫、豎、鉤…）：先簡化折線，轉角小於 46 度的併成一段，圓角中間的短過渡段丟掉。回傳 [[方向x, 方向y, 長], …] */
 function 簡(p, e) { if (p.length < 3) return p; const [a, b] = [p[0], p[p.length - 1]], c = 距(a, b) || 1; let 大 = 0, k = 0; for (let i = 1; i < p.length - 1; i++) { const d = 距(a, b) < 1 ? 距(p[i], a) : Math.abs((b[0] - a[0]) * (p[i][1] - a[1]) - (b[1] - a[1]) * (p[i][0] - a[0])) / c; if (d > 大) { 大 = d; k = i; } } return 大 <= e ? [a, b] : [...簡(p.slice(0, k + 1), e).slice(0, -1), ...簡(p.slice(k), e)]; }
 const 夾角 = (a, b) => { let d = Math.atan2(b[1], b[0]) - Math.atan2(a[1], a[0]); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d * 57.3; };
@@ -56,7 +72,11 @@ export const 可點 = (m, 下) => 是點(m, 下) && (m[m.length - 1][0] >= m[0][
 const 中 = p => p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length], [0, 0]);
 export class 寫字判定 {
   /* 中線：翻成 y 向下的每筆中線。寬鬆：描寫 1、默寫 1.2 */
-  constructor(中線, { 寬鬆 = 1, 折 = {} } = {}) { this.m = 中線; this.折 = 折; this.r = 中線.map(s => 等分(s)); this.寬 = 寬鬆; this.疑 = []; this.i = 0; this.寫 = []; this.錯 = { 順序: 0, 方向: 0, 形狀: 0, 連筆: 0, 轉折: 0 }; this.本筆錯 = 0; this.提示 = 0; this.偏 = [0, 0]; this.錯處 = ''; }
+  constructor(中線, { 寬鬆 = 1, 折 = {} } = {}) {
+    this.m = 中線; this.折 = 折; this.r = 中線.map(s => 等分(s)); this.寬 = 寬鬆; this.疑 = []; this.i = 0; this.寫 = []; this.錯 = { 順序: 0, 方向: 0, 形狀: 0, 連筆: 0, 轉折: 0 }; this.本筆錯 = 0; this.提示 = 0; this.偏 = [0, 0]; this.錯處 = '';
+    this.拆位 = 中線.length === 1 ? 0 : 1;
+    this.筆數 = this.拆位 ? 筆數提示(中線) : 分筆提示.get(中線[0]) || '';
+  }
   get 完成() { return this.i >= this.m.length; }
   get 總錯() { return Object.values(this.錯).reduce((a, b) => a + b, 0); }
   比(u, j, 反 = false) {
@@ -72,8 +92,34 @@ export class 寫字判定 {
   }
   /* 點可以只點一下；拖出去了，左右就不能相反（往左下的短撇不能拖到右下去） */
   點反向(u, r) { const a = r.at(-1)[0] - r[0][0], b = r.at(-1)[1] - r[0][1], x = u.at(-1)[0] - u[0][0], y = u.at(-1)[1] - u[0][1], l = Math.hypot(x, y); const 反 = Math.abs(a) > Math.hypot(a, b) * .25 && a * x < 0; /* 拖得夠長、左右明顯相反：不管有多直都算反（飛 2、柱 5） */ return 反 && ((l > 30 && Math.abs(x) > l * .4 && a * x + b * y < .6 * l * Math.hypot(a, b)) || (l > 60 && Math.abs(x) > l * .2 && a * x + b * y < .77 * l * Math.hypot(a, b))); }
-  /* 交一筆。回傳 {好, 因, 寫成第幾筆} */
+  /* 只在示、衣旁第二筆暫收一橫。不推進 i，重寫清空「寫」也就清掉暫存。
+     撇須從橫尾附近往左下，合起來仍要通過原有的形狀、轉折、順序檢查。 */
   交(點) {
+    if (!this.i && !this.寫.length) this.分寫 = false;
+    const i = this.拆位;
+    if (this.i !== i || !this.筆數) return this.驗筆(點);
+    const 橫 = this.寫[i], 首 = 點[0], 尾 = 點.at(-1), dx = 尾[0] - 首[0], dy = 尾[1] - 首[1];
+    const 折 = this.m[i].reduce((a, b) => a[0] > b[0] ? a : b), 寬 = 折[0] - this.m[i][0][0];
+    if (!橫) {
+      if (dx > 寬 * .45 && dx < 寬 * 1.65 && dy > -dx * .86 && dy < dx * .3 && 長(點) < dx * 1.65 &&
+          距(this.校(首), this.m[i][0]) < 135 * this.寬 && 距(this.校(尾), 折) < 140 * this.寬) {
+        this.寫.push(點);
+        return { 好: true, 第: i, 待撇: true };
+      }
+      return this.驗筆(點);
+    }
+    this.寫.pop();
+    if (dx < -寬 * .35 && dy > 110 && 距(橫.at(-1), 首) < Math.min(85, 寬 * .34)) {
+      const r = this.驗筆([...橫, ...點]);
+      if (r.好 && !r.退) { this.分寫 = true; return r; }
+      return { ...r, 退: true };
+    }
+    this.錯.轉折++; this.本筆錯++;
+    this.錯處 ||= '橫寫完，從橫的右端向左下撇';
+    return { 好: false, 退: true, 第: i, 因: '轉折' };
+  }
+  /* 交一筆。回傳 {好, 因, 寫成第幾筆} */
+  驗筆(點) {
     if (this.完成) return { 好: false, 因: '完成' };
     const n = this.m.length, i = this.i;
     if (點.length < 2 || 長(點) < (this.能點(i) ? 28 : 14)) { if (!this.能點(i)) return { 好: false, 因: '太短', 不計: true }; return this.點一下(點[0]); }
@@ -177,7 +223,8 @@ export class 寫字判定 {
   }
   /* 結果。對：沒有順序、方向、連筆、轉折錯誤，沒用提示，位置失誤最多 1 次 */
   結果() {
-    const 工 = this.工整(), 對 = !this.錯.順序 && !this.錯.方向 && !this.錯.連筆 && !this.錯.轉折 && !this.提示 && this.總錯 <= 1;
-    return { 對, 工整: 工, 級: !對 ? 0 : 工 >= 78 && !this.總錯 && !this.粗 ? 3 : 工 >= 58 ? 2 : 1, 錯: { ...this.錯 }, 提示: this.提示, 錯處: this.錯處 || (this.提示 ? '用了提示' : '') };
+    const 工 = this.工整(), 對 = this.完成 && !this.錯.順序 && !this.錯.方向 && !this.錯.連筆 && !this.錯.轉折 && !this.提示 && this.總錯 <= 1;
+    const 錯處 = this.錯處 || (this.提示 ? '用了提示' : '');
+    return { 對, 工整: 工, 級: !對 ? 0 : 工 >= 78 && !this.總錯 && !this.粗 ? 3 : 工 >= 58 ? 2 : 1, 錯: { ...this.錯 }, 提示: this.提示, 錯處: !對 && this.筆數 ? [錯處, this.筆數].filter(Boolean).join('。') : 錯處, 筆數提示: this.筆數, 分寫: !!this.分寫 };
   }
 }
